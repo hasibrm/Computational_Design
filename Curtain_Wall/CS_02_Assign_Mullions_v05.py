@@ -1972,7 +1972,25 @@ try:
             )
 
 except Exception as error:
-    Message = "ERROR: {}".format(error)
+    # MODIFIED: Include detailed diagnostics directly in the error bubble,
+    # so they remain readable even when output parameters show no data.
+    error_text = str(error)
+
+    diagnostic_lines = list(dict.fromkeys(
+        str(item).strip()
+        for item in Issues
+        if item is not None and str(item).strip()
+    ))
+
+    if not diagnostic_lines:
+        diagnostic_lines = [error_text]
+
+    Issues = diagnostic_lines
+
+    Message = "ERROR: {}".format(error_text)
+
+    if diagnostic_lines != [error_text]:
+        Message += "\n\nDETAILS:\n" + "\n".join(diagnostic_lines)
 
     ghenv.Component.AddRuntimeMessage(
         GH_RuntimeMessageLevel.Error,
