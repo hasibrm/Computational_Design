@@ -1,0 +1,2556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisualGit 0.1.14 · Directed Acyclic Graph</title>
+<style>
+:root{--ink:#283a4a;--muted:#8794a4;--line:#e7edf3;--teal:#4ba998;--purple:#929fe0;--pink:#f656a4;--red:#f04444;--blue:#3789d9;--paper:#ffffff;--soft:#f7f9fc;--shadow:0 18px 50px rgba(44,66,94,.13)}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:14px/1.45 'Segoe UI',Inter,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(76,169,152,.22);outline-offset:2px}
+.shell{display:grid;grid-template-columns:var(--sidebar-width,350px) minmax(0,1fr);height:100vh;min-height:550px}.sidebar{border-right:1px solid #e7edf1;background:#fbfcfe;display:flex;flex-direction:column;min-width:0}.brand{padding:29px 22px 23px;border-bottom:1px solid var(--line)}.brand-mark{width:37px;height:37px;border-radius:12px;background:#e6f6f2;display:grid;place-items:center;color:#349d8a;font-size:22px;float:left;margin-right:11px}.brand .eyebrow{color:#7d8d9c;text-transform:uppercase;font-size:10px;letter-spacing:1.7px;font-weight:800}.brand strong{display:block;font-size:17px;letter-spacing:-.5px;margin-top:1px}.section{padding:22px 18px 13px}.section h2{font-size:10px;color:#8897a5;letter-spacing:1.5px;margin:0 5px 12px;text-transform:uppercase}.detail-list{display:grid;gap:6px;max-height:230px;overflow:auto}.detail-item{border:1px solid transparent;border-radius:11px;padding:11px 13px;text-align:left;background:none;color:#647284;width:100%}.detail-item.active{background:#e8f5f2;border-color:#d4eee8;color:#216b61}.detail-item b{display:block;color:inherit;font-size:12px}.detail-item span{font-size:12px;display:block;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.side-add{border:1px dashed #cbd7df;background:white;border-radius:11px;padding:10px;color:#597183;width:100%;margin-top:9px}.side-add:hover,.ghost:hover{background:#f0f6f7}.small-note{color:#8a98a7;font-size:11px;line-height:1.6}.folder-panel{margin-top:auto;padding:20px 22px;border-top:1px solid var(--line)}.folder-label{display:flex;align-items:center;gap:7px;font-weight:700;font-size:12px}.folder-name{word-break:break-all;margin:9px 0 13px;color:#758696;font-size:12px}.footer-actions{display:flex;gap:6px;flex-wrap:wrap}
+.workspace{display:flex;flex-direction:column;min-width:0;min-height:0}.topbar{height:80px;flex:0 0 80px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 30px}.title-area{flex:1 1 230px;min-width:0;overflow-wrap:anywhere}
+.title-area h1{font-size:22px;letter-spacing:-.7px;line-height:1.3;margin:0;font-weight:700}
+#graphHeading{font-size:.82em;letter-spacing:-.3px;font-weight:600;color:#203649}
+#graphHeading::before{content:"·\00a0";margin-inline:3px}
+@media(max-width:650px){.topbar{flex:0 0 auto}}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.btn{border:none;background:var(--teal);color:white;border-radius:9px;padding:10px 14px;font-size:12px;font-weight:700;white-space:nowrap}.btn:hover{filter:brightness(.95)}.ghost{background:#fff;border:1px solid #dce5eb;color:#527080}.btn.ghost:hover{filter:none}.btn.small{padding:8px 10px;font-size:11px}.btn:disabled{filter:none}.main-info{display:flex;justify-content:space-between;gap:10px;padding:18px 30px 15px;align-items:center}.main-info h2{font-size:13px;letter-spacing:0;margin:0;font-weight:700}.main-info p{font-size:12px;color:#95a0aa;margin:3px 0 0}.legend{display:flex;gap:16px;flex-wrap:wrap;color:#7c8b9c;font-size:11px}.legend span{display:flex;align-items:center;gap:6px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#000}
+.canvas-wrap{position:relative;flex:1;min-height:0;overflow:auto;background-image:radial-gradient(#e8eef2 .7px,transparent .7px);background-size:22px 22px;background-color:#fff}.graph-stage{position:relative;min-width:100%;height:100%;min-height:560px}svg{display:block}.graph-path{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.graph-node{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}.graph-node .outer{filter:drop-shadow(0px 6px 8px rgba(55,95,119,.13))}.graph-node .inner{fill:rgba(255,255,255,.8);pointer-events:none}.graph-node:hover .outer{filter:drop-shadow(0px 4px 11px rgba(30,81,108,.29))}.graph-node .halo{stroke:#9dbdb6;stroke-width:2;stroke-dasharray:4 5;fill:none;opacity:0;pointer-events:none}.graph-node.selected .halo{opacity:1}.branch-text{font-family:Consolas,'Courier New',monospace;font-style:italic;font-weight:700;font-size:16px}.hint-text{font-size:12px;fill:#a6b2bc}.node-add{cursor:pointer}.node-add circle{fill:#fff;stroke:#c2d9d3;stroke-width:1.4}.node-add text{fill:#4ba998;font-size:19px;font-weight:500;pointer-events:none}.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}.empty-content{pointer-events:auto;text-align:center;background:rgba(255,255,255,.92);padding:36px;border:1px solid #edf1f4;border-radius:18px;box-shadow:0 15px 50px rgba(42,76,92,.06)}.empty-content h2{margin:9px 0 5px;font-size:19px}.empty-content p{color:#81909f;font-size:13px;max-width:350px}.empty-icon{font-size:34px;color:var(--teal)}.canvas-corner{position:sticky;left:20px;bottom:16px;display:inline-flex;gap:7px;pointer-events:none;background:rgba(255,255,255,.92);padding:8px 12px;border:1px solid #e8edf1;border-radius:8px;color:#90a1ab;font-size:11px;margin:0 0 16px 20px}
+.tooltip{position:fixed;z-index:40;pointer-events:none;width:310px;padding:17px 18px;background:#fff;border:1px solid #e5ebf1;border-radius:13px;box-shadow:var(--shadow);display:none}.tooltip.show{display:block}.tooltip .trow{display:flex;align-items:center;justify-content:space-between;gap:10px}.tooltip .tid{font-size:11px;font-weight:800;letter-spacing:1px;color:#47a28f}.tooltip .version{background:#edf5f7;color:#5a8391;border-radius:7px;padding:4px 7px;font-size:11px;font-weight:700}.tooltip h3{font-size:15px;margin:9px 0 5px}.tooltip p{margin:0 0 12px;color:#748492;font-size:12px}.tooltip dl{margin:0;display:grid;grid-template-columns:84px 1fr;gap:8px 9px;border-top:1px solid var(--line);padding-top:11px;font-size:11px}.tooltip dt{color:#9ca9b3}.tooltip dd{margin:0;overflow-wrap:anywhere;font-weight:600;color:#4c6272}.file-chip{display:inline-block;background:#f2f5f8;color:#657684;padding:3px 6px;border-radius:5px;margin:1px 2px 1px 0;font-weight:500}
+.modal-backdrop{position:fixed;z-index:100;inset:0;background:rgba(30,48,65,.33);display:flex;align-items:center;justify-content:center;padding:18px}.modal{width:min(570px,100%);max-height:min(90vh,800px);overflow:auto;background:white;border-radius:17px;box-shadow:0 24px 100px rgba(23,39,55,.22)}.modal-head{padding:23px 26px 16px;display:flex;justify-content:space-between;gap:15px;border-bottom:1px solid var(--line)}.modal-head h2{margin:0;font-size:19px}.modal-head p{margin:4px 0 0;color:#8b99a5;font-size:12px}.x{background:none;border:none;color:#8c9aa5;font-size:24px;padding:0 4px;align-self:flex-start}.modal-body{padding:23px 26px;display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{min-width:0}.field.full{grid-column:1/-1}.field label{display:block;font-size:11px;font-weight:800;letter-spacing:.4px;color:#64798a;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;background:#fbfcfd;border:1px solid #dce5ec;border-radius:8px;color:#324759;padding:10px 11px;font-size:13px}.field textarea{resize:vertical;min-height:70px}.field .support{font-size:11px;color:#96a4b0;margin-top:5px}.branch-color-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.branch-color-controls input[type=color]{width:50px;height:43px;border:1px solid #dce5ec;border-radius:9px;cursor:pointer;background:#fbfcfd;padding:5px}.branch-color-controls input[type=text]{width:124px;font-family:Consolas,'Courier New',monospace;text-transform:uppercase}
+.branch-color-controls input[type=color]{cursor:pointer}
+.palette-label{font-size:11px;font-weight:700;color:#64798a;margin:20px 0 9px;letter-spacing:.35px}
+.branch-palette{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin:0 0 15px}
+.branch-swatch{display:grid;place-items:center;aspect-ratio:1;width:100%;padding:0;border-radius:8px;border:1px solid #283a4a18;color:#203649}
+.branch-swatch:hover:enabled{box-shadow:0 0 0 2px #fff,0 0 0 3px #8599a8}
+.branch-swatch[aria-pressed=true]{outline:2px solid #344e60;outline-offset:2px}
+.branch-swatch[aria-pressed=true]::after{content:"";width:18%;height:36%;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-10%) rotate(45deg)}
+.branch-swatch:focus-visible{outline:3px solid #147967;outline-offset:2px}
+.branch-swatch:disabled{opacity:1}
+@media(max-width:525px){.branch-palette{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}}
+.main-color-locked{background:#f7fafc;border:1px solid #dce5eb;padding:11px 13px;border-radius:9px;color:#597082;font-size:12px;font-weight:600}
+
+/* Keep the Edit commit window the same size on every tab. Only its content scrolls. */
+.modal.edit-commit-modal{height:min(760px,90dvh);max-height:calc(100dvh - 36px);display:flex;flex-direction:column;overflow:hidden}
+.modal.edit-commit-modal .modal-head{flex:0 0 auto}
+.modal.edit-commit-modal #editorForm{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.modal.edit-commit-modal .modal-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+.modal.edit-commit-modal .modal-footer{flex:0 0 auto;background:#fff}
+.editor-tabs{grid-column:1/-1;display:flex;gap:7px;align-items:stretch;border-bottom:1px solid var(--line);margin:-7px 0 1px}
+.editor-tab{border:0;border-bottom:3px solid transparent;background:none;padding:10px 16px 12px;color:#8697a5;font-size:12px;font-weight:750;transition:color .15s,background .15s}.editor-tab:hover{color:#3d6e72;background:#f7fafb}.editor-tab[aria-selected="true"]{color:#278b7b;border-bottom-color:#4ba998}
+.editor-panel{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px;align-content:start}.editor-panel[hidden]{display:none!important}
+.editor-color-intro{color:#80909e;font-size:12px;margin:0 0 2px}
+.file-list{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.file-entry{background:#edf7f4;border:1px solid #d8eee7;padding:5px 7px;border-radius:6px;font-size:11px;color:#397b6c}.file-entry button{background:none;border:none;color:#b05c65;margin-left:4px;font-weight:800}.modal-footer{padding:16px 26px 22px;display:flex;justify-content:flex-end;gap:9px;border-top:1px solid var(--line)}.inline-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.warning{background:#fff8e9;color:#8c7044;border:1px solid #f5e6be;padding:9px 10px;border-radius:8px;font-size:11px}.notice{overflow-wrap:anywhere;position:fixed;right:22px;bottom:20px;z-index:200;background:#29485a;color:white;padding:12px 17px;border-radius:9px;font-size:12px;box-shadow:var(--shadow);max-width:380px}.operation-panel{padding:15px;border:1px solid #dfe8ef;background:#f7fafb;border-radius:11px}.operation-panel h3{margin:0 0 5px;font-size:13px}.operation-panel p{margin:0 0 12px;color:#7e8c99;font-size:11px}.operation-panel .inline-row{gap:8px}.operation-panel button{flex:1;min-width:150px}.operation-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}.operation-compare>div{border:1px solid #e1e8ed;padding:12px;background:#fafcfe;border-radius:8px;min-width:0}.operation-compare b{display:block;color:#4c6c7a;font-size:11px}.operation-compare strong{display:block;margin-top:4px;color:#293d4c;font-size:13px}.operation-compare p{font-size:11px;color:#8a98a5;margin:4px 0 0}.hidden{display:none!important}
+@media(max-width:900px){.shell{grid-template-columns:var(--sidebar-width,clamp(200px,100vw - 410px,350px)) minmax(0,1fr)}.brand,.section,.folder-panel{padding-left:14px;padding-right:14px}.topbar{padding:0 17px;height:auto;min-height:90px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}.main-info{padding-left:17px;padding-right:17px}.actions{gap:5px}.btn{padding:8px 10px}}@media(max-width:650px){.shell{display:block;height:100dvh}.sidebar{height:auto;max-height:155px;display:flex;flex-direction:row;border-right:0;border-bottom:1px solid var(--line);overflow:auto}.brand{padding:13px;flex:0 0 175px;border:0}.section{padding:12px;flex:1;min-width:150px}.section h2,.detail-list,.folder-panel{display:none}.side-add{margin-top:4px}.workspace{height:calc(100dvh - 155px);min-height:350px}.topbar{min-height:98px}.title-area h1{font-size:18px}.main-info{display:block}.legend{margin-top:8px}}
+[hidden]{display:none!important}
+.sidebar{overflow:auto}.folder-panel{padding:16px 20px}.folder-name{margin-bottom:3px}.footer-actions{margin-top:12px}
+#diskStatus{font-size:11px;font-weight:600}.small-note,.field .support{color:#647788}
+.snapshot{padding:10px 12px;width:100%;border-radius:9px;border:1px solid #dce5eb;background:#f8fbfc;font-size:12px;overflow-wrap:anywhere}
+.snapshot .digest,.snapshot details,.result,#fileMessage{font-size:11px;color:#427267;margin:4px 0 7px}.result:empty{display:none}
+.snapshot .btn{padding:6px 7px}.snapshot .inline-row{gap:5px}.snapshot [data-location]{color:#236f62;background:#e5f5ef;border-color:#bcded5}.detach{font-size:11px;color:#a14b44;background:none;border:0}
+.importBox{margin-top:10px;border:1px solid #e0e8ef;border-radius:8px;padding:10px}.importBox summary,.snapshot summary{cursor:pointer;font-weight:600;color:#39776c;font-size:12px}
+.importBox[open] summary{margin-bottom:10px}.links{max-height:110px;overflow:auto}.links input{width:auto;accent-color:var(--teal)}
+#revisions{display:grid;gap:4px}#revisions button{text-align:left;background:#f5f9fc}#revisions button:hover{background:#e8f5f2}#more{margin-top:12px}
+.empty-content{margin:12px}#fileMessage{overflow-wrap:anywhere}
+@media(max-width:650px){.sidebar{max-height:170px}.brand{display:none}.folder-panel,.detail-list{display:block}.folder-panel{margin:0;padding:8px;flex:1;min-width:180px}.folder-panel p,.section p,.folder-label{display:none}.detail-list{max-height:74px}.detail-item{padding:4px}.footer-actions{margin-top:5px}.folder-name{margin:1px}.workspace{height:calc(100dvh - 170px)}}
+
+#sidebarEdge{display:none}
+@media(min-width:651px){
+ .sidebar{grid-area:1/1;overflow-x:hidden}
+ .sidebar .section{min-width:0}
+ .workspace{grid-area:1/2}
+ .topbar{flex:0 0 auto;height:auto;min-height:80px;padding-block:12px;flex-wrap:wrap}
+ .title-area,.main-info>div{min-width:0;overflow-wrap:anywhere}
+ .detail-list{grid-template-columns:minmax(max-content,1fr);overflow-x:auto;overflow-y:auto}
+ .detail-list .detail-item{width:auto;justify-self:stretch}
+ .detail-list .detail-item b{contain:inline-size;overflow-wrap:anywhere}
+ .detail-list .detail-item span{overflow:visible;text-overflow:clip;white-space:nowrap}
+ #sidebarEdge{grid-area:1/2;justify-self:start;align-self:stretch;display:block;position:relative;
+  z-index:5;width:10px;margin-left:-3px;cursor:col-resize;touch-action:none;user-select:none}
+ #sidebarEdge::before{content:"";position:absolute;inset:0 auto 0 1px;width:3px;background:transparent}
+ #sidebarEdge:is(:hover,:focus-visible,[data-drag])::before{background:var(--teal)}
+ #sidebarEdge:focus-visible{outline:0}
+ .shell.resizing,.shell.resizing *{cursor:col-resize!important;user-select:none!important}
+}
+.empty-content p{overflow-wrap:anywhere;white-space:pre-line;line-height:1.55}.snapshot [data-location]{min-width:96px}.snapshot .result input{display:block;width:100%;margin-top:5px;font:inherit}.snapshot .result{user-select:text}
+.risk-panel{grid-column:1/-1;min-width:0;overflow-wrap:anywhere;color:#344958}
+.risk-context{font-size:12px;font-weight:700;margin:1px 0 13px}
+.risk-group,.risk-confirm{border:1px solid #ead5d6;border-radius:12px;background:white}
+.risk-row{display:flex;align-items:center;gap:18px;justify-content:space-between;padding:18px}
+.risk-row+.risk-row{border-top:1px solid #eee4e4}
+.risk-panel h4,.risk-panel h3{font-size:14px;margin:0;line-height:1.4}
+.risk-panel p{font-size:12px;line-height:1.55;margin:5px 0 0;color:#5f7081}
+.risk-panel .risk-heading{margin:24px 0 10px;color:#a3343b}
+.risk-deep,.risk-confirm{background:#fff8f7;border-color:#f1c1bf}
+.risk-action{min-width:96px;background:#fff;color:#a82f39;border:1px solid #e6b4b8}
+.risk-action:disabled{cursor:not-allowed;color:#7f8993;background:#f5f6f8;border-color:#e2e5e8;opacity:1}
+#withdrawNode:enabled{color:#81521b;border-color:#e0c9a3}
+.risk-panel .risk-note{font-size:11.5px;margin:13px 0}
+.risk-confirm{padding:20px;color:#942d35}
+#riskWarning{white-space:pre-line;color:#4f4246;margin:10px 0 20px;font-size:13px}
+.risk-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+#riskProceed{background:#b3323e}
+#riskMessage:not(:empty){color:#942d35;font-weight:600;margin-top:12px}
+.graph-node.withdrawn .outer{stroke:#818f99;stroke-width:2;stroke-dasharray:5 4;fill:#ebeff2;filter:none}
+.graph-node.withdrawn .inner{fill:#fff}
+.withdrawn-note{color:#8e4926;font-weight:700}
+@media(max-width:520px){.risk-row{flex-direction:column;align-items:stretch;gap:12px;padding:13px}}
+.risk-tree{background:#fff1ef;border-color:#df928e}
+#deleteTree:enabled{background:#a52d36;color:white;border-color:#a52d36}
+#riskList{border:1px solid #efd6d4;background:#fff;border-radius:8px;max-height:155px;overflow:auto;margin:0 0 16px}
+#riskList ul{list-style:none;margin:0;padding:0}
+#riskList li{font-size:12px;padding:8px 11px;color:#684347}
+#riskList li+li{border-top:1px solid #f7e5e3}
+#riskTitle:focus{outline:none}
+.risk-row{padding:14px 16px}
+.risk-panel .risk-heading{margin:17px 0 8px}
+#renameDetail{background:#eff8f5;border-color:#b8dcd1;color:#206858}
+#renameDetail:disabled{background:#f5f6f8;color:#7f8993;border-color:#e2e5e8}
+#renameFields{grid-column:1/-1;display:grid;gap:16px}
+#renameFields .support{margin:0;font-size:12px;line-height:1.55}
+#renamePreview{grid-column:1/-1;min-width:0;overflow-wrap:anywhere}
+.rename-pair{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:10px;align-items:center;font-size:13px}
+.rename-pair b{grid-column:1/-1;color:#617888;font-size:11px;letter-spacing:.3px}
+.rename-pair span{color:#667887}
+.rename-pair strong{color:#216557}
+.rename-pair+.rename-pair{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+#renameScope{font-size:12px;color:#506a7b;line-height:1.5;margin:18px 0 12px}
+.rename-warning{padding:13px 15px;background:#fff6eb;border:1px solid #edd1ac;border-radius:9px;color:#74461e;font-size:13px;line-height:1.5}
+.rename-warning b{display:block;margin-bottom:4px}
+#renameProgress{grid-column:1/-1;font-size:12px;color:#36695f;overflow-wrap:anywhere}
+#renameProgress:empty{display:none}
+#renameProgress.error{color:#a52d36}
+#renameProceed{background:#ac343d}
+#renameActions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:9px;margin-top:18px}
+.details-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:0 5px 11px}
+.section .details-head h2{margin:0}
+#detailCount{color:#597481;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.detail-search{position:relative;display:flex;align-items:center;margin-bottom:9px;color:#778d9c}
+.detail-search svg{position:absolute;left:11px;pointer-events:none}
+#detailSearch{width:100%;min-width:0;padding:9px 32px 9px 34px;appearance:none;border:1px solid #dce5eb;border-radius:10px;background:#fff;color:var(--ink);font-size:13px}
+#detailSearch::placeholder{color:#788b9b}
+#detailSearch::-webkit-search-cancel-button{display:none}
+.detail-search:focus-within{color:#99471d}
+#clearDetailSearch{position:absolute;right:6px;width:25px;height:25px;line-height:1;padding:0;border:0;border-radius:7px;color:#576f7c;background:transparent;font-size:18px}
+#clearDetailSearch:hover{background:#edf3f5;color:var(--ink)}
+.detail-list{overflow-anchor:none;overscroll-behavior:contain}
+.detail-list .detail-item:hover:not(.active){background:#f0f5f8}
+.detail-list .detail-item:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.detail-list mark{background:#ffedc0;color:#584218;border-radius:2px}
+.detail-list .match-note{display:block;margin-top:4px;font-size:11px;line-height:1.4;color:#416b70;white-space:normal;overflow-wrap:anywhere;contain:inline-size}
+.detail-none{font-size:12px;color:#657985;padding:14px 6px;text-align:center;white-space:normal;contain:inline-size}
+@media(min-width:651px){
+ .sidebar .section{flex:1 1 auto;min-height:390px;display:flex;flex-direction:column}
+ .detail-list{min-height:0;max-height:none;grid-auto-rows:max-content;align-content:start}
+}
+@media(max-width:650px){
+ .details-head{display:none}
+ .detail-search{margin:0 0 4px}
+ .section{padding:8px}
+ #detailSearch{padding-block:6px;font-size:12px}
+ .detail-list{min-width:0}
+ .detail-item{overflow-wrap:anywhere}
+ .side-add{padding:6px 4px;font-size:12px}
+}
+.modal-body,.editor-panel{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:490px){
+ .modal-body,.editor-panel{grid-template-columns:minmax(0,1fr)}
+ .modal-body{padding:16px;gap:12px}
+}
+.brand strong{line-height:1.26;overflow-wrap:anywhere}
+.section .side-add{margin:0 0 10px;flex:none}
+.import-help{display:flex;gap:6px;flex-wrap:wrap}
+#helpButton{color:#226c60;background:#ecf8f5;border-color:#cce9e3}
+#helpButton:hover{background:#dcf2ec}
+#helpDialog{padding:0;border:0;width:min(610px,calc(100vw - 32px));height:min(740px,90dvh);color:var(--ink);overflow:hidden}
+#helpDialog[open]{display:flex;flex-direction:column}
+#helpDialog::backdrop{background:rgba(30,48,65,.33)}
+#helpDialog .modal-head{border-bottom:0}
+.help-tools{display:flex;gap:14px;align-items:center;padding:0 26px 16px;border-bottom:1px solid var(--line)}
+#helpQuery{flex:1;min-width:0;font-size:13px;border:1px solid #d9e5e9;border-radius:9px;background:#f7fafb;padding:10px 12px;color:var(--ink)}
+#detailSearch:focus,#helpQuery:focus{background:#ffe5cf;border-color:#bc5b24;outline:2px solid #f4a36e60;outline-offset:1px}
+#detailSearch:focus::placeholder,#helpQuery:focus::placeholder{color:#875038}
+#topicCount{font-size:12px;font-weight:600;color:#506975;white-space:nowrap}
+#helpTopics{flex:1 1 auto;overflow-y:auto;min-height:0;padding:0 26px 14px;overscroll-behavior:contain;scrollbar-gutter:stable;counter-reset:topic}
+#helpTopics section{position:relative;padding:20px 0 20px 44px;border-bottom:1px solid var(--line);counter-increment:topic}
+#helpTopics section:last-of-type{border:0}
+#helpTopics section:before{content:counter(topic,decimal-leading-zero);position:absolute;left:0;top:17px;display:grid;place-items:center;width:31px;height:28px;border-radius:8px;background:#e8f5f2;color:#246c61;font-size:12px;font-weight:700}
+#helpTopics h3{margin:0;font-size:15px;letter-spacing:-.2px}
+#helpTopics p{font-size:13px;line-height:1.62;color:#506575;margin:7px 0 0}
+#helpTopics strong{color:#2f4a56;font-weight:650}
+#helpTopics #helpEmpty{padding:24px 0;text-align:center}
+#helpDialog .modal-footer{padding-block:14px}
+#helpClose{min-width:80px}
+#idWarning,.shared-id,.main-info #graphWarning{font-size:11px;line-height:1.5;color:#85461c;overflow-wrap:anywhere}
+#idWarning{padding:9px 11px;margin-bottom:8px;border-radius:8px;background:#fff3de}
+.shared-id{display:block;margin-top:3px;font-weight:700;contain:inline-size}
+@media(max-width:650px){
+ .section .side-add{margin-bottom:4px}
+ .detail-list{max-height:72px}
+ .help-tools,#helpTopics,#helpDialog .modal-head,#helpDialog .modal-footer{padding-inline:16px}
+ #helpTopics section{padding-left:36px}
+ #helpTopics section:before{width:26px;height:25px}
+}
+.graph-path.influence-wire{stroke-width:1.5;opacity:.59;pointer-events:none}
+.graph-path.influence-wire.linked{opacity:.95}
+.branch-text{paint-order:stroke;stroke:#fff;stroke-width:4;stroke-linejoin:round}
+.editor-tabs{gap:3px}
+.editor-tab{padding-inline:12px;white-space:nowrap}
+#editInfluencesPanel{min-width:0}
+.influence-body{grid-column:1/-1;min-width:0}
+.influence-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.influence-head h3{margin:0;font-size:15px}
+#influenceCount{font-size:11px;font-weight:700;background:#e8f5f2;color:#216b61;border-radius:16px;padding:4px 10px}
+.influence-body p{margin:6px 0 14px;color:#506575;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+#influenceSearch{width:100%;padding:10px 12px;background:#fbfcfd;border:1px solid #dce5ec;border-radius:9px;color:var(--ink);font-size:13px}
+#influenceSearch:focus{background:#ffe5cf;border-color:#bc5b24;outline:2px solid #f4a36e60;outline-offset:1px}
+#influenceList{display:grid;gap:6px;max-height:clamp(140px,calc(90dvh - 380px),390px);overflow-y:auto;overscroll-behavior:contain;margin-top:10px}
+.influence-option{display:grid;grid-template-columns:16px 10px minmax(0,1fr);align-items:start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.influence-option:hover{background:#f7fafc}
+.influence-option:has(:checked){border-color:#b0ddd4;background:#eef9f6}
+.influence-option:has(:focus-visible){outline:2px solid var(--teal);outline-offset:-2px}
+.influence-option:has(:disabled){cursor:default}
+.influence-option input{accent-color:#278b7b;width:15px;height:15px;margin:2px 0 0}
+.influence-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;box-shadow:inset 0 0 0 1px #0001}
+.influence-caption{font-size:12px;overflow-wrap:anywhere}
+.influence-caption span,.influence-caption small{display:block;margin-top:2px}
+.influence-caption small{color:#597183;font-size:11px}
+.influence-empty,#influenceEmpty{text-align:center;background:var(--soft);padding:20px;border-radius:10px}
+@media(max-width:500px){.editor-tabs{flex-wrap:wrap}.editor-tab{font-size:11px;padding:8px 6px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" id="sidebar"><div class="brand"><div class="brand-mark">⌁</div><div class="eyebrow">VisualGit · 0.1.14</div><strong>Directed Acyclic Graph</strong></div>
+<div class="section">
+ <div class="details-head"><h2>Managed Details</h2><span id="detailCount" role="status" aria-live="polite"></span></div>
+ <div class="detail-search">
+  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.75"/><path d="m16 16 5 5"/></svg>
+  <input type="search" id="detailSearch" placeholder="Search details…" aria-label="Search managed details" title="Search detail numbers, titles, descriptions, locations, contributors and filenames. Press Enter to open the first match." aria-controls="detailList" autocomplete="off" spellcheck="false" enterkeyhint="search">
+  <button type="button" id="clearDetailSearch" aria-label="Clear search" title="Clear search (Esc)" hidden>×</button>
+ </div>
+ <button class="side-add" id="newDetailSide">＋ New main detail</button>
+ <div id="idWarning" role="status" hidden></div>
+ <div id="detailList" class="detail-list" aria-label="Managed details"></div>
+</div>
+<div class="folder-panel"><div class="folder-label">Project folder</div><div class="folder-name" id="folderName"></div>
+<div id="diskStatus" role="status"></div><div class="footer-actions">
+<button id="retry" class="btn small" hidden>Retry save</button>
+<button id="chooseFolder" class="btn small">Open / create</button><button id="viewFolder" class="btn ghost small">View folder</button>
+<button id="history" class="btn ghost small">History</button><button id="exportJson" class="btn ghost small" title="Metadata only. Copy the project folder for a complete backup.">Export JSON</button>
+<div class="import-help"><button id="importJson" class="btn ghost small" title="Import a schema 3 graph into an empty project">Import v1.11</button><button type="button" id="helpButton" class="btn ghost small" aria-haspopup="dialog" aria-controls="helpDialog">Help!</button></div></div>
+<input type="file" id="folderInput" webkitdirectory multiple hidden>
+</div></aside>
+<div id="sidebarEdge" role="separator" aria-label="Resize details sidebar" aria-controls="sidebar"
+ aria-orientation="vertical" aria-valuemin="200" tabindex="0" title="Drag to resize the sidebar"></div>
+<main class="workspace"><div class="topbar"><div class="title-area"><h1><span id="pageTitle">Detail development</span> <span id="graphHeading" hidden></span></h1></div><div class="actions"><button class="btn ghost" id="editNode">Edit selected</button><button class="btn ghost" id="addCommit">＋ Commit</button><button class="btn" id="addBranch">⑂ New branch</button></div></div>
+<div class="main-info"><div><h2 id="introHeading">Your detail history starts here</h2><p id="graphSubheading">Create the initial main node to begin tracing detail development.</p><p id="graphWarning" hidden>Reused detail ID. Verify the title and History before issuing this drawing.</p></div></div>
+<div id="canvasWrap" class="canvas-wrap"><div id="graphStage" class="graph-stage"><svg id="graph" aria-label="Interactive detail version graph"></svg><div class="empty" id="empty"><div class="empty-content"><div class="empty-icon">◎─→</div><h2>Start with a main detail</h2><p>Create a permanent detail ID and initial commit. Its history will grow to the right as you add branches and revisions.</p><button class="btn" id="newDetailEmpty">＋ Create main detail</button></div></div></div><div class="canvas-corner">● Click to select · Double-click to edit &nbsp;·&nbsp; ○ Hover for details</div></div></main>
+</div>
+<dialog id="helpDialog" class="modal" aria-labelledby="helpTitle">
+ <header class="modal-head">
+  <div><h2 id="helpTitle">VisualGit Help</h2><p>From the first detail to an issued revision</p></div>
+  <button class="x" id="helpX" type="button" aria-label="Close help">×</button>
+ </header>
+ <div class="help-tools">
+  <input type="search" id="helpQuery" aria-label="Search help topics" placeholder="Search help topics…" aria-controls="helpTopics" autocomplete="off" autofocus>
+  <span id="topicCount" role="status"></span>
+ </div>
+ <div id="helpTopics" tabindex="0" role="region" aria-label="Help topics">
+  <section>
+   <h3>Open or create a project</h3>
+   <p>Keep this HTML file in the project folder. Open each project from its own copy. Choose <strong>Open / create</strong> and select that same folder. VisualGit creates a hidden <strong>.visualGit</strong> folder for settings, history and archived files.</p>
+   <p>Use one editor at a time. <strong>View folder</strong> opens a read-only snapshot. Reopen the folder to see another team member’s latest save.</p>
+  </section>
+  <section>
+   <h3>Create a main detail</h3>
+   <p>Each main detail has a permanent ID and its own development graph. Choose <strong>＋ New main detail</strong> for a distinct condition. Give it a short number such as <strong>CW-001</strong> and a descriptive title such as <strong>Curtain wall at parapet</strong>.</p>
+   <p>Keep the revision in its own field so the ID stays useful across drawing issues. Use Building location to say where the detail applies. Record the initiator and contributors so reviewers know whom to ask.</p>
+  </section>
+  <section>
+   <h3>Read the directed acyclic graph</h3>
+   <p>Each circle is a commit. Follow the lines from an earlier commit to the work based on it. Paths can split and rejoin, but they never loop back to an ancestor. The black <strong>Main</strong> line tracks the primary sequence.</p>
+   <p>Hover to inspect a commit, click to select it, or double-click to open it. Drag the sidebar edge to make more room for titles or the graph.</p>
+  </section>
+  <section>
+   <h3>Find a detail or an old reference</h3>
+   <p>Search under <strong>Managed Details</strong>. Results favor the detail number, then the title, description, building location, other fields and attachment names. A match in a revision can take you directly to that commit.</p>
+   <p>Search an old number or title to see <strong>Formerly</strong> beside today’s record. Press Enter to open the first match or Esc to clear. If a number belonged to several details, check the titles and select one explicitly. Consult <strong>History</strong> for deleted details.</p>
+  </section>
+  <section>
+   <h3>Edit a commit or create a revision</h3>
+   <p><strong>Edit selected</strong> changes an existing commit. For a drawing that others have already used, select its commit and choose <strong>＋ Commit</strong> to make the change visible as a new revision on the same branch.</p>
+   <p>VisualGit checks earlier saves as well as the current graph. If you delete Rev 02 and continue from Rev 01, the next suggestion skips 02. Another branch may have its own Rev 02. Cite the detail ID, branch and revision together.</p>
+  </section>
+  <section>
+   <h3>Rename a detail and keep references clear</h3>
+   <p>Double-click the <strong>first Main commit</strong>. In <strong>Danger zone</strong>, choose <strong>Rename</strong> and review the changes. The ID updates across branches and project history. A title change follows inherited titles and preserves custom titles.</p>
+   <p>Earlier IDs stay reserved so an old RFI cannot silently point to a new detail. For a reused ID in an older project, verify which record needs a new number before renaming it. Update external drawings, filenames, schedules and correspondence separately.</p>
+  </section>
+  <section>
+   <h3>Develop alternatives on branches</h3>
+   <p>Select the commit your alternative starts from and choose <strong>New branch</strong>. For example, a fabricator can develop a revised anchor while the original remains on Main. A branch can also start from another branch.</p>
+   <p>Use a distinct name within the detail. Main and previously used names stay reserved, even after deletion. Older branches with conflicting names show a short identifier. Use <strong>Graphics</strong> in Edit commit to adjust a development branch’s color.</p>
+  </section>
+  <section>
+   <h3>Attach drawings and paste screenshots</h3>
+   <p>Attach a file already in the project or use <strong>Import from this computer</strong> to copy one into a project subfolder. Choose <strong>Paste from clipboard</strong> for a screenshot. Its filename uses the detail ID, branch and revision, with a sequence number for duplicates.</p>
+   <p>VisualGit compares file contents using SHA-256. Identical files can share one archive copy even when their filenames differ. Describe the design change in the commit so the next reviewer knows what to look for.</p>
+  </section>
+  <section>
+   <h3>Working files and archived copies</h3>
+   <p><strong>Copy file path</strong> points to the working file. Paste the path into Windows Run to open it. For the exact file saved with a commit, choose <strong>Download archive</strong>.</p>
+   <p><strong>Use current file</strong> stages the latest working copy. Saving an existing commit can replace its attachment without changing the revision number. Choose <strong>＋ Commit</strong> first if the change deserves its own revision.</p>
+  </section>
+  <section>
+   <h3>Link influences and feedback</h3>
+   <p>Double-click the commit that received feedback and open <strong>Influences</strong>. Select one or more source commits from any branch of this detail, then choose <strong>Save</strong>. For example, a Main revision can cite a fabricator’s suggestion without merging its branch.</p>
+   <p>Follow the thin, short-dashed arrows from the edited commit to its sources. Hover over a node to see which commits cited it and which influenced it. Uncheck a source to remove the link. Links stay with the individual commit and do not change ancestry. Withdrawal keeps links, rebasing redirects them to the replayed commits, and deleting a commit removes its links from the active graph.</p>
+  </section>
+  <section>
+   <h3>Merge an accepted proposal</h3>
+   <p>Open a development commit and choose <strong>Merge into parent</strong>. Review the new parent revision, choose which attachments to carry forward and record the decision. The new commit links to both histories. The development branch remains available.</p>
+   <p>Review and reconcile differences in the drawing software before accepting a file. Combining attachment lists does not combine drawing geometry.</p>
+  </section>
+  <section>
+   <h3>Rebase work onto a different starting point</h3>
+   <p>Use <strong>Rebase</strong> when a branch needs to start from a different commit. VisualGit replays its commits with new internal IDs, archives the originals and updates dependent links. Check the drawings against the new base yourself.</p>
+   <p>Back up the project first. VisualGit blocks a move that would create a loop or break an existing merge reference.</p>
+  </section>
+  <section>
+   <h3>Withdraw or reinstate a commit</h3>
+   <p>If a revision should no longer be used, choose <strong>Withdraw</strong> in the Danger zone. The commit stays in the graph with its attachments and history. Open that same commit and choose <strong>Reinstate</strong> to return it to use.</p>
+  </section>
+  <section>
+   <h3>Delete a commit or its descendants</h3>
+   <p><strong>Danger zone</strong> removes an eligible endpoint. <strong>Double-danger zone</strong> removes an intermediate commit only when VisualGit can reconnect a single continuous path. Consider withdrawal when later work relies on the revision.</p>
+   <p><strong>Triple-danger zone</strong> removes the selected commit and all dependent descendants, including affected forks and merges. Selecting the first Main commit can remove the entire detail. Read the preview before confirming. Earlier saves and working files remain.</p>
+  </section>
+  <section>
+   <h3>Inspect project history</h3>
+   <p>Each save records the project at that point. Choose <strong>History</strong> to inspect an earlier graph and download its archived attachments. Viewing a save leaves the current project intact. Return to the latest save in History to edit.</p>
+  </section>
+  <section>
+   <h3>Back up, export or import</h3>
+   <p>For a full backup, copy the project including <strong>.visualGit</strong>. Include the HTML file and working folders. JSON exports contain metadata only. <strong>Export JSON</strong> leaves the archived files and earlier saves in the project folder.</p>
+   <p><strong>Import v1.11</strong> brings a legacy graph into an empty project. It can capture files available today. To reopen a current project, select its complete folder.</p>
+  </section>
+  <p id="helpEmpty" hidden>No matching topics. Try “revision”, “branch” or “archive”.</p>
+ </div>
+ <footer class="modal-footer"><button type="button" class="btn" id="helpClose">Close</button></footer>
+</dialog>
+<div class="tooltip" id="tooltip"></div><div id="modalHost"></div><div class="notice hidden" id="notice"></div><input id="jsonImportInput" type="file" accept="application/json,.json" hidden>
+<script>
+(()=>{'use strict';
+const NS='http://www.w3.org/2000/svg';
+// The main branch is always black. Development branches receive their own
+// persistent, perceptually separated colors inside a bounded pastel gamut.
+const MAIN_COLOR='#000000';
+const COLOR_SCHEME='pastel-v1';
+const PASTEL={
+ hues:[255,270,285,300,320,340,0,20,40,80,100,120,140,155,170,185,195,210,225,240],
+ saturation:[58,66,74],lightness:[68,72,76]
+};
+function hslToHex(h,s,l){
+ h=((h%360)+360)%360;s/=100;l/=100;
+ const a=s*Math.min(l,1-l);
+ const channel=n=>{const k=(n+h/30)%12;const v=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*v).toString(16).padStart(2,'0')};
+ return '#'+channel(0)+channel(8)+channel(4);
+}
+// Labels use the same hue in a darker ink so pale pastels remain readable
+// against the white canvas; nodes and wires retain their exact pastel colors.
+function pastelLabelColor(hex){
+ const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
+ const hi=Math.max(...rgb),lo=Math.min(...rgb),delta=hi-lo;
+ let h=0;
+ if(delta){
+  if(hi===rgb[0])h=((rgb[1]-rgb[2])/delta)%6;
+  else if(hi===rgb[1])h=(rgb[2]-rgb[0])/delta+2;
+  else h=(rgb[0]-rgb[1])/delta+4;
+  h*=60;
+ }
+ return hslToHex(h,64,37);
+}
+function branchLabelColor(b){
+ if(!b.colorOverride)return pastelLabelColor(b.color);
+ const [r,g,blue]=[1,3,5].map(i=>parseInt(b.color.slice(i,i+2),16)/255);
+ const linear=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4;
+ const luminance=.2126*linear(r)+.7152*linear(g)+.0722*linear(blue);
+ // On white, dark custom colors are readable as selected. For lighter
+ // colors use the existing darkened-hue label for readability.
+ if(luminance<.19)return b.color;
+ if(Math.max(r,g,blue)-Math.min(r,g,blue)<.035)return '#546474';
+ return pastelLabelColor(b.color);
+}
+// OKLab distance is more perceptually meaningful than numerical RGB distance.
+function toOklab(hex){
+ const v=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+ const l=Math.cbrt(.4122214708*v[0]+.5363325363*v[1]+.0514459929*v[2]);
+ const m=Math.cbrt(.2119034982*v[0]+.6806995451*v[1]+.1073969566*v[2]);
+ const ss=Math.cbrt(.0883024619*v[0]+.2817188376*v[1]+.6299787005*v[2]);
+ return [.2104542553*l+.793617785*m-.0040720468*ss,1.9779984951*l-2.428592205*m+.4505937099*ss,.0259040371*l+.7827717662*m-.808675766*ss];
+}
+function labDistance(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])}
+// Pick from a shared set of pastel tones. Keep the manual swatches independent.
+const DEFAULT_BRANCH_COLORS=PASTEL.hues.flatMap(h=>PASTEL.saturation.flatMap(s=>
+ PASTEL.lightness.map(l=>{const hex=hslToHex(h,s,l);return {hex,lab:toOklab(hex)}})));
+function generateBranchColor(d,originNodeId){
+ const parents=new Map(d.nodes.map(n=>[n.id,n.branchId]));
+ const parentId=parents.get(originNodeId)||'main';
+ const colors=d.branches.filter(b=>validHexColor(b.color)).map(b=>({
+  lab:toOklab(b.color),near:b.id===parentId||(parents.get(b.originNodeId)||'main')===parentId
+ }));
+ // Prefer colors that are visually distinct from this branch's relatives.
+ let best=DEFAULT_BRANCH_COLORS[0].hex,bestScore=-Infinity;
+ for(const {hex,lab} of DEFAULT_BRANCH_COLORS){
+  let globalMin=Infinity,nearMin=Infinity,sum=0;
+  for(const old of colors){
+   const dist=labDistance(lab,old.lab);
+   globalMin=Math.min(globalMin,dist);
+   if(old.near)nearMin=Math.min(nearMin,dist);
+   sum+=dist;
+  }
+  const score=colors.length?Math.min(globalMin,nearMin*1.3)+.05*sum/colors.length:0;
+  if(score>bestScore){best=hex;bestScore=score}
+ }
+ return best;
+}
+// Recolor older fixed-palette graphs once. Do not change generated colors on
+// subsequent redraws, imports, merges, rebases, or browser restarts.
+function normalizeColors(s){
+ let changed=false;
+ for(const d of s.details||[]){
+  if(d.colorScheme===COLOR_SCHEME)continue;
+  const existing=d.branches||[],assigned=[];
+  for(const b of existing){
+   b.color=generateBranchColor({...d,branches:assigned},b.originNodeId);
+   assigned.push(b);
+  }
+  d.colorScheme=COLOR_SCHEME;changed=true;
+ }
+ return changed;
+}
+const el=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=> 'n'+hexBytes(crypto.getRandomValues(new Uint8Array(16)));
+const timestamp=()=>new Date().toISOString();
+let state={details:[],activeDetailId:null,selectedNodeId:null},availableFiles=[];
+
+const active=()=>state.details.find(d=>d.id===state.activeDetailId)||null;
+const selected=()=>active()?.nodes.find(n=>n.id===state.selectedNodeId)||null;
+
+const tell=s=>{let n=el('notice');n.textContent=s;n.classList.remove('hidden');clearTimeout(tell._t);tell._t=setTimeout(()=>n.classList.add('hidden'),3600)};
+function svgNode(tag,attrs,parent,text){let e=document.createElementNS(NS,tag);for(let [k,v] of Object.entries(attrs||{}))e.setAttribute(k,String(v));if(text!=null)e.textContent=text;(parent||el('graph')).appendChild(e);return e}
+function labelKey(v){return String(v??'').trim().toLowerCase()}
+function versionAfter(v){
+ const m=String(v||'').match(/^(.*?)(\d+)$/);
+ return m?m[1]+String(BigInt(m[2])+1n).padStart(m[2].length,'0'):'02';
+}
+function usedRevisions(d,branchId,exceptId){
+ const used=new Set();
+ const history=repo?.labels?.revisions.get(d.id)?.get(branchId);
+ if(history)for(const [key,owners] of history){
+  if(owners.size>1||!owners.has(exceptId))used.add(key);
+ }
+ for(const n of [...d.nodes,...(d.archivedNodes||[])]){
+  if(n.branchId!==branchId||n.id===exceptId)continue;
+  used.add(labelKey(n.version));
+  for(const prior of n.formerVersions||[])used.add(labelKey(prior));
+ }
+ return used;
+}
+function nextUnusedRevision(d,branchId,base){
+ const used=usedRevisions(d,branchId);
+ let version=versionAfter(base);
+ while(used.has(labelKey(version)))version=versionAfter(version);
+ return version;
+}
+function checkRevisionLabel(d,branchId,version,original){
+ // Keep unchanged labels editable in older projects with duplicate revisions.
+ if(original&&labelKey(original.version)===labelKey(version))return;
+ check(!usedRevisions(d,branchId,original?.id).has(labelKey(version)),
+  'Revision “'+version+'” was already used on this branch. Choose an unused revision.');
+}
+// Search the open snapshot in memory. Never open attachments while filtering.
+const detailCache=new WeakMap();
+let detailIndex=[],detailHits=[],detailQuery='',detailShown=0;
+const RESULT_BATCH=60;
+function indexDetail(d,directory){
+ const fields=[],seen=new Set(),branches=new Map(d.branches.map(b=>[b.id,b]));
+ function add(priority,label,value,nodeId=null){
+  const text=String(value??'').trim();
+  if(!text)return;
+  const key=text.toLowerCase(),signature=priority+'|'+key;
+  if(seen.has(signature))return;
+  seen.add(signature);
+  fields.push({priority,label,text,key,nodeId});
+ }
+ add(0,'',d.detailId);
+ add(1,'',d.title);
+ add(4,'Initiator',d.initiator);
+ // When revisions share a value, go to the most recent one carrying it.
+ for(let i=d.nodes.length-1;i>=0;i--){
+  const n=d.nodes[i],b=branches.get(n.branchId);
+  add(1,'Commit title',n.title,n.id);
+  add(2,'Description',n.description,n.id);
+  add(3,'Building location',n.applicability,n.id);
+  add(4,'Status',n.status,n.id);
+  add(4,'Contributors',n.contributors,n.id);
+  add(4,'Revision',n.version,n.id);
+  add(4,'Branch',b?branchName(d,b.id):'Main',n.id);
+  add(4,'Initiator',b?.initiator,n.id);
+  add(4,'Merge note',n.mergeNote,n.id);
+  if(n.withdrawnAt)add(4,'Status','Withdrawn',n.id);
+  for(const id of n.related||[]){
+   const link=directory.get(id);
+   if(link)add(4,'Also affects',link.detailId+' · '+link.title,n.id);
+  }
+  for(const f of n.files){
+   const name=pathName(typeof f==='string'?f:f.path||'');
+   add(5,'Attachment',f.name||name,n.id);
+   add(5,'Attachment',name,n.id);
+  }
+ }
+ for(const op of d.operations||[]){
+  if(op.type==='renameDetail'){
+   add(0,'Formerly',op.from?.detailId);
+   add(1,'Formerly',op.from?.title);
+  }else if(op.type==='rebase')add(4,'Rebase note',op.note);
+ }
+ return {d,fields,text:fields.map(f=>f.key).join('\0')};
+}
+function findDetails(records,query){
+ if(!query)return records;
+ const words=query.split(/\s+/),hits=[];
+ for(const row of records){
+  if(!words.every(w=>row.text.includes(w)))continue;
+  let best=null,rank=Infinity;
+  for(const f of row.fields){
+   if(f.priority*10>=rank)continue;
+   const pos=f.key.indexOf(query);
+   // Prefer an exact value, then a prefix, then a substring within each field.
+   const quality=pos===-1?3:f.key===query?0:pos===0?1:2;
+   // Keep all terms in one field so a revision number cannot satisfy a floor number.
+   if(pos===-1&&(words.length===1||!words.every(w=>f.key.includes(w))))continue;
+   const score=f.priority*10+quality*2+(f.label==='Formerly'?1:0);
+   if(score<rank){rank=score;best=f}
+   if(!rank)break;
+  }
+  if(best)hits.push({d:row.d,best,rank});
+ }
+ return hits.sort((a,b)=>a.rank-b.rank);
+}
+function matchText(value,query,short=false){
+ const text=String(value??'');
+ if(!query)return esc(text);
+ const key=text.toLowerCase();
+ const words=key.includes(query)?[query]:query.split(/\s+/);
+ const spans=words.map(word=>({at:key.indexOf(word),size:word.length})).sort((a,b)=>a.at-b.at);
+ if(spans[0].at<0)return esc(text);
+ // Keep long descriptions short and highlight only escaped user text.
+ let cursor=short?Math.max(0,spans[0].at-28):0;
+ const stop=short?spans[0].at+spans[0].size+48:text.length;
+ let html=cursor?'…':'';
+ for(const {at,size} of spans){
+  if(at<cursor||at>=stop)continue;
+  html+=esc(text.slice(cursor,at))+'<mark>'+esc(text.slice(at,at+size))+'</mark>';
+  cursor=at+size;
+ }
+ return html+esc(text.slice(cursor,stop))+(stop<text.length?'…':'');
+}
+// An old detail number may belong to more than one graph. Never guess on Enter.
+function reusedId(value){
+ return repo?.labels?.details.get(labelKey(value))?.size>1;
+}
+function ambiguousHit(hit){
+ return hit?.best?.priority===0&&reusedId(hit.best.text);
+}
+function showIdWarning(){
+ const warning=el('idWarning'),hit=detailHits[0];
+ const conflict=ambiguousHit(hit);
+ warning.hidden=!conflict;
+ if(!conflict){warning.textContent='';return}
+ const label=hit.best.text;
+ const count=repo.labels.details.get(labelKey(label)).size;
+ warning.textContent='“'+label+'” has belonged to '+count+' details. Check the title and select a result. Earlier uses may appear only in History.';
+}
+function resultRow({d,best},i){
+ const label=best?.label;
+ const flag=reusedId(d.detailId)||ambiguousHit({best})?'<small class="shared-id">ID reused in history</small>':'';
+ const note=label?'<small class="match-note">'+label+(label==='Formerly'?' ':' · ')+matchText(best.text,detailQuery,true)+'</small>':'';
+ return '<button type="button" class="detail-item'+(d.id===state.activeDetailId?' active':'')+
+  '" data-detail="'+esc(d.id)+'" data-index="'+i+'"><b>'+matchText(d.detailId,detailQuery)+
+  '</b><span>'+matchText(d.title,detailQuery)+'</span>'+note+flag+'</button>';
+}
+// Limit DOM work on each keystroke, even if thousands of details match.
+function showMoreDetails(reset=false){
+ const list=el('detailList');
+ if(reset)detailShown=0;
+ const end=Math.min(detailHits.length,detailShown+RESULT_BATCH);
+ if(!reset&&detailShown===end)return;
+ let html='';
+ for(;detailShown<end;detailShown++)html+=resultRow(detailHits[detailShown],detailShown);
+ if(reset)list.innerHTML=html||(detailQuery?'<div class="detail-none">No matching details</div>':'');
+ else list.insertAdjacentHTML('beforeend',html);
+}
+function filterDetails(){
+ const input=el('detailSearch'),list=el('detailList');
+ detailQuery=(input.value||'').trim().toLowerCase();
+ detailHits=findDetails(detailIndex,detailQuery);
+ showIdWarning();
+ el('detailCount').textContent=detailQuery?detailHits.length+' of '+detailIndex.length:String(detailIndex.length);
+ el('clearDetailSearch').hidden=!input.value;
+ list.scrollTop=list.scrollLeft=0;
+ showMoreDetails(true);
+}
+function renderList(){
+ const directory=new Map(state.details.map(d=>[d.id,d]));
+ // Editing mutates the active detail. New snapshots replace the detail objects.
+ detailIndex=state.details.map(d=>{
+  if(d.id===state.activeDetailId||!detailCache.has(d))detailCache.set(d,indexDetail(d,directory));
+  return detailCache.get(d);
+ });
+ el('detailSearch').disabled=!detailIndex.length;
+ if(!detailIndex.length)el('detailSearch').value='';
+ filterDetails();
+}
+function openDetailHit(index){
+ const hit=detailHits[index];
+ if(!hit)return;
+ state.activeDetailId=hit.d.id;
+ state.selectedNodeId=hit.best?.nodeId||hit.d.nodes[0]?.id||null;
+ el('detailList').querySelectorAll('[data-detail]').forEach(b=>b.classList.toggle('active',b.dataset.detail===hit.d.id));
+ render(false);
+ if(detailQuery)el('graph').querySelector('.graph-node.selected')?.scrollIntoView?.({block:'nearest',inline:'nearest'});
+}
+function initSearch(){
+ const input=el('detailSearch'),list=el('detailList');
+ function clear(){
+  input.value='';filterDetails();input.focus();
+ }
+ input.addEventListener('input',filterDetails);
+ el('clearDetailSearch').onclick=clear;
+ list.addEventListener('scroll',()=>{
+  if(list.scrollTop+list.clientHeight>=list.scrollHeight-240)showMoreDetails();
+ });
+ list.onclick=e=>{
+  const button=e.target.closest('button[data-detail]');
+  if(button)openDetailHit(Number(button.dataset.index));
+ };
+ function navigate(e){
+  if(e.isComposing)return;
+  if(e.key==='Escape'&&input.value){e.preventDefault();clear();return}
+  if(e.target===input&&e.key==='Enter'){e.preventDefault();if(ambiguousHit(detailHits[0])){tell('This ID has multiple owners. Select a detail from the list.');return}openDetailHit(0);return}
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+  const i=e.target===input?-1:Number(e.target.dataset.index);
+  if(i<0&&e.key==='ArrowUp')return;
+  e.preventDefault();
+  const next=i+(e.key==='ArrowDown'?1:-1);
+  if(next===detailShown)showMoreDetails();
+  if(next<0)input.focus();
+  else list.children[next]?.focus();
+ }
+ input.addEventListener('keydown',navigate);
+ list.addEventListener('keydown',navigate);
+}
+// Remember deliberate overrides even if a future detail rename matches their text.
+function markCustomTitle(node,source,detail){
+ if(source.customTitle||source.title!==detail.title||node.title!==source.title)node.customTitle=true;
+}
+function nodeData(b,n,isMain){return {id:uid(),parentId:b||null,branchId:isMain?'main':null,contributors:n.contributors||"",related:n.related||[],title:n.title,description:n.description,detailId:n.detailId,applicability:n.applicability,version:n.version,status:n.status||'Working',files:[...(n.files||[])],createdAt:timestamp()}}
+function render(refreshList=true){if(refreshList)renderList();const d=active(),s=selected();el('empty').classList.toggle('hidden',!!d);el('pageTitle').textContent=d?d.detailId:'Detail development';
+ const title=el('graphHeading'),intro=el('introHeading');
+ title.textContent=d?.title||'';
+ title.hidden=!title.textContent;
+ intro.hidden=!!d;
+ intro.textContent='Your detail history starts here';
+ el('graphSubheading').textContent=d?`${d.nodes.length} commit${d.nodes.length===1?'':'s'}  ·  ${d.branches.length} branch${d.branches.length===1?'':'es'}  ·  Select any node to develop it`:'Create the initial main node to begin tracing detail development.';const flag=el('graphWarning');flag.hidden=!d||!reusedId(d.detailId);for(const id of ['editNode','addCommit','addBranch'])el(id).disabled=!s;draw();status()}
+// Only an explicit canvas change recenters the viewport. Ordinary selection never redraws.
+let drawnDetailId=null,lastCenter=null,pointerPressed=false;
+window.addEventListener('pointerup',()=>{pointerPressed=false});
+window.addEventListener('pointercancel',()=>{pointerPressed=false});
+function selectNode(id){
+ if(state.selectedNodeId===id)return;
+ state.selectedNodeId=id;
+ highlightInfluences(id);
+ el('graph').querySelectorAll('.graph-node').forEach(g=>{
+   const selected=g.dataset.node===id;
+   g.classList.toggle('selected',selected);
+   // Keep every SVG circle in its original stacking order on selection.
+ });
+ for(const id of ['editNode','addCommit','addBranch'])el(id).disabled=false;status();
+}
+
+function branchHead(d,id){return d.nodes.filter(n=>n.branchId===id).at(-1)||null}
+function nodeById(d,id){return d.nodes.find(n=>n.id===id)||null}
+function parentBranchId(d,b){return nodeById(d,b.originNodeId)?.branchId||'main'}
+function ancestorsInclude(d,candidateId,ancestorIds){
+ const seen=new Set(),stack=[candidateId];
+ while(stack.length){const id=stack.pop();if(!id||seen.has(id))continue;
+  if(ancestorIds.has(id))return true;
+  seen.add(id);const n=nodeById(d,id);
+  if(n){stack.push(n.parentId,n.mergeParentId)}
+ }
+ return false;
+}
+function layout(d){
+ // Main-level branches alternate below/above; descendants move outward on their side.
+ const nodeMap=new Map(d.nodes.map(n=>[n.id,n]));
+ const branchMap=new Map(d.branches.map(b=>[b.id,b]));
+ const children=new Map();
+ for(const b of d.branches){
+  const origin=nodeMap.get(b.originNodeId),candidate=origin?.branchId;
+  const parent=candidate&&branchMap.has(candidate)&&candidate!==b.id?candidate:'main';
+  if(!children.has(parent))children.set(parent,[]);
+  children.get(parent).push(b);
+ }
+ const lanes=[],visited=new Set(),counts={1:0,'-1':0};
+ function placeBranch(b,side){
+  if(visited.has(b.id))return;
+  visited.add(b.id);lanes.push({...b,lane:side*(++counts[side]),side});
+  for(const child of children.get(b.id)||[])placeBranch(child,side);
+ }
+ const roots=children.get('main')||[];
+ roots.forEach((b,i)=>placeBranch(b,i%2===0?1:-1));
+ let fallback=roots.length;
+ for(const b of d.branches)if(!visited.has(b.id))placeBranch(b,fallback++%2===0?1:-1);
+ const wrap=el('canvasWrap'),gapY=155;
+ const deepest=Math.max(0,...lanes.map(b=>Math.abs(b.lane)));
+ const halfHeight=Math.max(280,wrap.clientHeight/2,deepest*gapY+145);
+ const center=halfHeight,height=2*halfHeight;
+ const laneByBranch=new Map(lanes.map(b=>[b.id,b.lane]));
+ const branchItems=new Map(),previousInBranch=new Map();
+ for(const n of d.nodes){
+  if(!branchItems.has(n.branchId))branchItems.set(n.branchId,[]);
+  const items=branchItems.get(n.branchId);
+  previousInBranch.set(n.id,items.at(-1)?.id||null);
+  items.push(n);
+ }
+ // Keep commit spacing predictable. Dashed merge paths are routed after all
+ // nodes have positions, so a merge can avoid commits on any other branch.
+ const pos={},computing=new Set();
+ function placeNode(id){
+  if(pos[id])return pos[id];
+  const n=nodeMap.get(id);if(!n||computing.has(id))return null;
+  computing.add(id);
+  const deps=[n.parentId,n.mergeParentId,previousInBranch.get(id)];
+  const points=deps.filter(Boolean).map(pid=>placeNode(pid)).filter(Boolean);
+  const y=center+(laneByBranch.get(n.branchId)||0)*gapY;
+  const x=points.length?Math.max(...points.map(p=>p.x))+165:100;
+  computing.delete(id);
+  return pos[id]={x,y};
+ }
+ for(const n of d.nodes)placeNode(n.id);
+ const mergePaths={};
+ for(const n of d.nodes){
+  if(!n.mergeParentId)continue;
+  const from=pos[n.mergeParentId],to=pos[n.id];
+  if(from&&to){
+   const points=routeMerge(from,to,pos,new Set([n.mergeParentId,n.id]));
+   mergePaths[n.id]=points?roundedPolyline(points):roundedWire(from,to);
+  }
+ }
+ const mainNodes=branchItems.get('main')||[];
+ const maxX=Math.max(450,...Object.values(pos).map(p=>p.x))+110;
+ return {pos,lanes,center,height,width:Math.max(maxX,wrap.clientWidth-4),mainNodes,mergePaths};
+}
+// Find an unobstructed orthogonal path for a dashed merge, preferring the
+// simple horizontal → vertical → horizontal route. In congested histories,
+// extra rounded turns may be introduced to avoid intersecting other nodes.
+function routeMerge(from,to,positions,ignore){
+ const CLEAR=45,TURN_COST=105;
+ const all=Object.entries(positions).filter(([id])=>!ignore.has(id)).map(([,p])=>p);
+ function nearSegment(p,a,b){
+  const x=Math.max(Math.min(a.x,b.x),Math.min(p.x,Math.max(a.x,b.x)));
+  const y=Math.max(Math.min(a.y,b.y),Math.min(p.y,Math.max(a.y,b.y)));
+  return Math.hypot(p.x-x,p.y-y)<CLEAR;
+ }
+ for(const extension of [110,250]){
+  const minX=Math.min(from.x,to.x)-extension,maxX=Math.max(from.x,to.x)+extension;
+  const minY=Math.min(from.y,to.y)-extension,maxY=Math.max(from.y,to.y)+extension;
+  const nearby=all.filter(p=>p.x>=minX-CLEAR&&p.x<=maxX+CLEAR&&p.y>=minY-CLEAR&&p.y<=maxY+CLEAR);
+  const xs=new Set([from.x,to.x,from.x+55,to.x-55,minX,maxX]);
+  const ys=new Set([from.y,to.y,minY,maxY]);
+  for(const p of nearby){
+   for(const x of [p.x-55,p.x+55])if(x>=minX&&x<=maxX)xs.add(x);
+   for(const y of [p.y-55,p.y+55])if(y>=minY&&y<=maxY)ys.add(y);
+  }
+  const X=[...xs].sort((a,b)=>a-b),Y=[...ys].sort((a,b)=>a-b);
+  const W=X.length,H=Y.length;
+  const startI=X.indexOf(from.x),startJ=Y.indexOf(from.y);
+  const endI=X.indexOf(to.x),endJ=Y.indexOf(to.y);
+  const start=(startI*H+startJ)*2,goal=(endI*H+endJ)*2;
+  const distances=new Map(),previous=new Map(),queue=[];
+  let serial=0;
+  function push(item){queue.push(item);let i=queue.length-1;
+   while(i>0){const par=(i-1)>>1;if(queue[par].score<=item.score)break;queue[i]=queue[par];i=par}
+   queue[i]=item;
+  }
+  function pop(){const first=queue[0],last=queue.pop();if(queue.length){let i=0;
+   while(i*2+1<queue.length){let c=i*2+1;if(c+1<queue.length&&queue[c+1].score<queue[c].score)c++;
+    if(queue[c].score>=last.score)break;queue[i]=queue[c];i=c}
+   queue[i]=last;
+  }return first}
+  // Direction 0 = horizontal; 1 = vertical. Begin with an eastbound run.
+  distances.set(start,0);push({key:start,cost:0,score:0,seq:serial++});
+  let reached=null;
+  while(queue.length){
+   const item=pop(),key=item.key;
+   if(item.cost!==distances.get(key))continue;
+   const dir=key%2,cell=(key-dir)/2,i=Math.floor(cell/H),j=cell%H;
+   if(i===endI&&j===endJ){if(dir===0){reached=key;break}continue}
+   const fromPoint={x:X[i],y:Y[j]};
+   for(const [ni,nj,nextDir] of [[i-1,j,0],[i+1,j,0],[i,j-1,1],[i,j+1,1]]){
+    if(ni<0||ni>=W||nj<0||nj>=H)continue;
+    if(i===startI&&j===startJ&&(nextDir!==0||ni<=i))continue;
+    if(ni===endI&&nj===endJ&&(nextDir!==0||ni<=i))continue;
+    const toPoint={x:X[ni],y:Y[nj]};
+    if(nearby.some(p=>nearSegment(p,fromPoint,toPoint)))continue;
+    const distance=Math.abs(toPoint.x-fromPoint.x)+Math.abs(toPoint.y-fromPoint.y);
+    const cost=item.cost+distance+(nextDir!==dir?TURN_COST:0)+(ni<i?15:0);
+    const nk=(ni*H+nj)*2+nextDir;
+    if(cost>= (distances.get(nk)??Infinity))continue;
+    distances.set(nk,cost);previous.set(nk,key);
+    const heuristic=Math.abs(to.x-toPoint.x)+Math.abs(to.y-toPoint.y);
+    push({key:nk,cost,score:cost+heuristic,seq:serial++});
+   }
+  }
+  if(reached!==null){
+   const points=[];
+   for(let k=reached;k!==undefined;k=previous.get(k)){
+    const dir=k%2,cell=(k-dir)/2,i=Math.floor(cell/H),j=cell%H;
+    points.push({x:X[i],y:Y[j]});
+   }
+   points.reverse();
+   // Eliminate intermediate grid points on each straight run.
+   const simplified=[];
+   for(const p of points){
+    const n=simplified.length;
+    if(n>1){const a=simplified[n-2],b=simplified[n-1];
+     if((a.x===b.x&&b.x===p.x)||(a.y===b.y&&b.y===p.y)){simplified[n-1]=p;continue}
+    }
+    simplified.push(p);
+   }
+   return simplified;
+  }
+ }
+ return null;
+}
+// Render polylines with genuine circular 90-degree arcs at every corner.
+function roundedPolyline(points){
+ if(points.length<2)return '';
+ let d=`M ${points[0].x} ${points[0].y}`;
+ for(let i=1;i<points.length-1;i++){
+  const a=points[i-1],b=points[i],c=points[i+1];
+  const u={x:Math.sign(b.x-a.x),y:Math.sign(b.y-a.y)};
+  const v={x:Math.sign(c.x-b.x),y:Math.sign(c.y-b.y)};
+  const r=Math.min(30,Math.hypot(b.x-a.x,b.y-a.y)/2,Math.hypot(c.x-b.x,c.y-b.y)/2);
+  const entry={x:b.x-u.x*r,y:b.y-u.y*r};
+  const exit={x:b.x+v.x*r,y:b.y+v.y*r};
+  const sweep=u.x*v.y-u.y*v.x>0?1:0;
+  d+=` L ${entry.x} ${entry.y} A ${r} ${r} 0 0 ${sweep} ${exit.x} ${exit.y}`;
+ }
+ const p=points.at(-1);return d+` L ${p.x} ${p.y}`;
+}
+// Both fork and merge wires run horizontally out of the source node,
+// vertically between branch lanes, then horizontally into the destination.
+// Rounded turns remain circular arcs rather than organic Bézier curves.
+function roundedWire(from,to,bendAt){
+ const dx=to.x-from.x,dy=to.y-from.y;
+ if(Math.abs(dy)<0.01||dx<=0)return `M ${from.x} ${from.y} L ${to.x} ${to.y}`;
+ const bendX=bendAt??(from.x+dx/2);
+ const r=Math.max(1,Math.min(30,Math.abs(dy)/3,bendX-from.x-1,to.x-bendX-1));
+ if(dy>0)return `M ${from.x} ${from.y} L ${bendX-r} ${from.y} A ${r} ${r} 0 0 1 ${bendX} ${from.y+r} L ${bendX} ${to.y-r} A ${r} ${r} 0 0 0 ${bendX+r} ${to.y} L ${to.x} ${to.y}`;
+ return `M ${from.x} ${from.y} L ${bendX-r} ${from.y} A ${r} ${r} 0 0 0 ${bendX} ${from.y-r} L ${bendX} ${to.y+r} A ${r} ${r} 0 0 1 ${bendX+r} ${to.y} L ${to.x} ${to.y}`;
+}
+// Route references through gaps between the existing rows and columns.
+// Keeping the ports below each node leaves the label and history wire clear.
+function influenceRoutes(d,pos){
+ const edges=[],ports=new Map();
+ function register(id,edge,end,x){
+  if(!ports.has(id))ports.set(id,[]);
+  ports.get(id).push({edge,end,x});
+ }
+ for(const n of d.nodes)for(const id of n.influences||[]){
+  const a=pos[n.id],b=pos[id];
+  if(!a||!b||n.id===id)continue;
+  const edge={source:n.id,target:id,branch:n.branchId};
+  edges.push(edge);
+  register(n.id,edge,'start',b.x);
+  register(id,edge,'end',a.x);
+ }
+ if(!edges.length)return edges;
+ // Keep vertical runs clear of the branch captions above the first nodes.
+ const labels=new Map();
+ for(const n of d.nodes){
+  if(labels.has(n.branchId)||!pos[n.id])continue;
+  const p=pos[n.id],title=n.branchId==="main"?"Main":branchName(d,n.branchId);
+  labels.set(n.branchId,{left:p.x-18,right:p.x+title.length*10,y:p.y-48});
+ }
+ for(const [id,items] of ports){
+  items.sort((a,b)=>a.x-b.x);
+  const step=Math.min(13,28/Math.max(1,items.length-1));
+  items.forEach(({edge,end},i)=>{
+   const dx=(i-(items.length-1)/2)*step;
+   const r=end==='start'?23:26;
+   edge[end]={x:pos[id].x+dx,y:pos[id].y+Math.sqrt(r*r-dx*dx)};
+  });
+ }
+ // Prefer the first free track, then the least shared run in a busy graph.
+ const horizontal=new Map(),vertical=new Map();
+ function track(used,choices,a,b){
+  const lo=Math.min(a,b)-4,hi=Math.max(a,b)+4;
+  let best,least=Infinity;
+  for(const key of choices){
+   let overlap=0;
+   for(const span of used.get(key)||[])overlap+=Math.max(0,Math.min(span.hi,hi)-Math.max(span.lo,lo));
+   if(overlap<least){least=overlap;best=key}
+   if(!overlap)break;
+  }
+  if(!used.has(best))used.set(best,[]);
+  used.get(best).push({lo,hi});
+  return best;
+ }
+ const row=(y,x1,x2)=>track(horizontal,[63,74,52,83,68,57,79].map(dy=>y+dy),x1,x2);
+ for(const edge of edges){
+  const {start,end}=edge,a=pos[edge.source],b=pos[edge.target];
+  if(a.y===b.y){
+   const y=row(a.y,start.x,end.x);
+   edge.points=[start,{x:start.x,y},{x:end.x,y},end];
+  }else{
+   const sign=Math.sign(b.x-a.x)||1;
+   const choices=[a.x+sign*66,b.x-sign*66,a.x+sign*44,b.x-sign*44,a.x-sign*66,b.x+sign*66];
+   const captions=[...labels.values()].filter(l=>l.y>Math.min(a.y,b.y)+50&&l.y<Math.max(a.y,b.y)+84);
+   const clear=x=>captions.every(l=>x<l.left||x>l.right);
+   const x=track(vertical,choices.sort((u,v)=>Number(clear(v))-Number(clear(u))),a.y+63,b.y+63);
+   const y1=row(a.y,start.x,x),y2=row(b.y,x,end.x);
+   edge.points=[start,{x:start.x,y:y1},{x,y:y1},{x,y:y2},{x:end.x,y:y2},end];
+  }
+ }
+ return edges;
+}
+function drawInfluences(d,g,defs,svg){
+ const edges=influenceRoutes(d,g.pos);
+ if(!edges.length)return;
+ const markers=new Map();
+ for(const edge of edges){
+  if(!markers.has(edge.branch)){
+   const b=g.lanes.find(b=>b.id===edge.branch);
+   const color=b?branchLabelColor(b):MAIN_COLOR;
+   const marker=svgNode('marker',{id:'cite-'+edge.branch,markerWidth:8,markerHeight:7,refX:7,refY:3.5,orient:'auto',markerUnits:'userSpaceOnUse'},defs);
+   svgNode('path',{d:'M0 0.5 L7 3.5 L0 6.5 Z',fill:color},marker);
+   markers.set(edge.branch,color);
+  }
+  svgNode('path',{d:roundedPolyline(edge.points),class:'graph-path influence-wire',
+   'data-influence-source':edge.source,'data-influence-target':edge.target,
+   stroke:markers.get(edge.branch),'stroke-width':1.5,'stroke-dasharray':'2.5 5',
+   'marker-end':'url(#cite-'+edge.branch+')','pointer-events':'none'},svg);
+ }
+ highlightInfluences(state.selectedNodeId);
+}
+function highlightInfluences(id){
+ const paths=el('graph').querySelectorAll('.influence-wire');
+ for(const p of paths){
+  const linked=p.dataset.influenceSource===id||p.dataset.influenceTarget===id;
+  p.classList.toggle('linked',linked);
+ }
+}
+function draw(){
+ const svg=el('graph'),wrap=el('canvasWrap'),d=active();
+ const prevTop=wrap.scrollTop,prevLeft=wrap.scrollLeft;
+ const switched=d?.id!==drawnDetailId;
+ svg.replaceChildren();
+ if(!d){el('graphStage').style.width='';el('graphStage').style.height='';wrap.scrollLeft=0;wrap.scrollTop=0;svg.setAttribute('width','100%');svg.setAttribute('height','100%');drawnDetailId=null;lastCenter=null;return}
+ const g=layout(d);
+ el('graphStage').style.width=g.width+'px';el('graphStage').style.height=g.height+'px';
+ svg.setAttribute('width',g.width);svg.setAttribute('height',g.height);svg.setAttribute('viewBox',`0 0 ${g.width} ${g.height}`);
+ const defs=svgNode('defs');
+ for(const [k,v] of [['main',MAIN_COLOR],...g.lanes.map(b=>[b.id,b.color])]){
+  const mark=svgNode('marker',{id:'arrow-'+k,markerWidth:10,markerHeight:10,refX:8,refY:3,orient:'auto',markerUnits:'userSpaceOnUse'},defs);
+  svgNode('path',{d:'M0,0 L8,3 L0,6 Z',fill:v},mark);
+ }
+ drawInfluences(d,g,defs,svg);
+ // Lines connect actual commits only. No branch gets an implied future tail.
+ const mainStart=g.pos[g.mainNodes[0]?.id],mainEnd=g.pos[g.mainNodes.at(-1)?.id];
+ if(mainStart&&mainEnd&&mainEnd.x>mainStart.x){
+  svgNode('path',{d:`M ${mainStart.x} ${g.center} L ${mainEnd.x} ${g.center}`,class:'graph-path',stroke:MAIN_COLOR});
+ }
+ svgNode('text',{x:88,y:g.center-47,fill:MAIN_COLOR,class:'branch-text'},svg,'Main');
+ for(const b of g.lanes){
+  const nodes=d.nodes.filter(n=>n.branchId===b.id);
+  if(!nodes.length||!g.pos[b.originNodeId]||!g.pos[nodes[0].id])continue;
+  const p=g.pos[b.originNodeId],t=g.pos[nodes[0].id],last=g.pos[nodes.at(-1).id];
+  // The fork connector inherits the source node's color. Once the new branch
+  // begins, its commits and horizontal history use the new branch's own color.
+  const parentColor=g.lanes.find(l=>l.id===nodeById(d,b.originNodeId)?.branchId)?.color||MAIN_COLOR;
+  svgNode('path',{d:roundedWire(p,t),class:'graph-path',stroke:parentColor,opacity:.48,'data-fork-parent':b.originNodeId,'data-fork-branch':b.id});
+  if(last.x>t.x)svgNode('path',{d:`M ${t.x} ${t.y} L ${last.x} ${t.y}`,class:'graph-path',stroke:b.color,opacity:.48,'data-branch-line':b.id});
+  svgNode('text',{x:t.x-8,y:t.y-47,fill:branchLabelColor(b),class:'branch-text'},svg,branchName(d,b.id));
+ }
+ // Dashed connection denotes a merge's second parent, not a file-level merge.
+ for(const n of d.nodes){
+  if(!n.mergeParentId)continue;
+  const from=g.pos[n.mergeParentId],to=g.pos[n.id];if(!from||!to)continue;
+  const c=d.branches.find(b=>b.id===nodeById(d,n.mergeParentId)?.branchId)?.color||MAIN_COLOR;
+  svgNode('path',{d:g.mergePaths[n.id]||roundedWire(from,to),class:'graph-path','data-merge-source':n.mergeParentId,'data-merge-target':n.id,stroke:c,'stroke-width':3,'stroke-dasharray':'8 8',opacity:.8,'marker-end':`url(#arrow-${n.branchId==='main'?'main':n.branchId})`});
+ }
+ for(const n of d.nodes){
+  const p=g.pos[n.id];if(!p)continue;
+  const b=g.lanes.find(x=>x.id===n.branchId),color=b?b.color:MAIN_COLOR;
+  const ng=svgNode('g',{class:'graph-node'+(n.withdrawnAt?' withdrawn':'')+(n.id===state.selectedNodeId?' selected':''),'data-node':n.id,tabindex:0,role:'button','aria-label':`${n.title}, version ${n.version}${n.withdrawnAt?', withdrawn':''}`,transform:`translate(${p.x},${p.y})`});
+  // Draw halo first and leave it in place; the selected class controls visibility.
+  svgNode('circle',{class:'halo',r:32},ng);
+  svgNode('circle',{class:'outer',r:23,fill:color},ng);svgNode('circle',{class:'inner',r:9},ng);
+  if(n.withdrawnAt)svgNode('path',{d:'M-10 10L10 -10',stroke:'#75848f','stroke-width':3,'stroke-linecap':'round','pointer-events':'none'},ng);
+  ng.addEventListener('pointerdown',()=>{pointerPressed=true;ng.dataset.suppressHover='1';hideTooltip()});
+  ng.addEventListener('pointerleave',()=>{delete ng.dataset.suppressHover;hideTooltip()});
+  ng.addEventListener('click',()=>{selectNode(n.id);hideTooltip()});
+  ng.addEventListener('dblclick',e=>{e.preventDefault();selectNode(n.id);hideTooltip();openNodeModal('edit',n)});
+  ng.addEventListener('mouseenter',e=>{if(!pointerPressed&&!ng.dataset.suppressHover)showTooltip(e,n)});
+  ng.addEventListener('mousemove',e=>{if(el('tooltip').classList.contains('show'))placeTooltip(e)});
+  ng.addEventListener('mouseleave',hideTooltip);
+  // No focus tooltip: clicking and holding must not display a hover card.
+  ng.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectNode(n.id)}if(e.key==='F2'){e.preventDefault();selectNode(n.id);openNodeModal('edit',n)}});
+ }
+ // Preserve the screen position of existing nodes when the graph grows vertically.
+ if(switched){wrap.scrollTop=Math.max(0,g.center-wrap.clientHeight/2);wrap.scrollLeft=0}
+ else{wrap.scrollTop=Math.max(0,prevTop+(g.center-(lastCenter??g.center)));wrap.scrollLeft=prevLeft}
+ drawnDetailId=d.id;lastCenter=g.center;
+}
+function placeTooltip(e){const t=el('tooltip');const w=320,h=t.offsetHeight||250;let x=(e.clientX||140)+18,y=(e.clientY||140)+14;if(x+w>window.innerWidth)x=(e.clientX||140)-w-12;if(y+h>window.innerHeight)y=window.innerHeight-h-12;t.style.left=Math.max(8,x)+'px';t.style.top=Math.max(8,y)+'px'}
+function showTooltip(e,n){if(el('modalHost').firstChild||pointerPressed)return;el('tooltip').innerHTML=`<div class="trow"><span class="tid">${esc(n.detailId)}</span><span class="version">Rev ${esc(n.version)}</span></div><h3>${esc(n.title)}</h3><p>${esc(n.description||'No description yet')}</p><dl><dt>Branch</dt><dd>${esc(branchName(active(),n.branchId))}</dd><dt>Initiated by</dt><dd>${esc((n.branchId==='main'?active().initiator:active().branches.find(b=>b.id===n.branchId)?.initiator)||'Unspecified')}</dd><dt>Contributors</dt><dd>${esc(n.contributors||'Unspecified')}</dd>${n.withdrawnAt?'<dt>Withdrawn</dt><dd class="withdrawn-note">'+esc(new Date(n.withdrawnAt).toLocaleString())+'</dd>':''}<dt>Status</dt><dd>${esc(n.status)}</dd><dt>Building location</dt><dd>${esc(n.applicability||'Not specified')}</dd>${influenceSummary(active(),n)}<dt>Files</dt><dd>${n.files.length?n.files.map(f=>`<span class="file-chip">${esc(f.path)}</span>`).join(''):'No files attached'}</dd>${n.mergeParentId?`<dt>Merge</dt><dd>Accepted from ${esc(branchName(active(),nodeById(active(),n.mergeParentId)?.branchId))}</dd>`:''}${n.rebasedAt?`<dt>Rebase</dt><dd>Replayed ${new Date(n.rebasedAt).toLocaleString()}</dd>`:''}<dt>Created</dt><dd>${new Date(n.createdAt).toLocaleString()}</dd></dl>`;el('tooltip').classList.add('show');placeTooltip(e)}function hideTooltip(){el('tooltip').classList.remove('show')}
+const attachmentDraftChanged=new WeakMap();
+function closeModal(){el('modalHost').replaceChildren()}
+function formDraft(form){
+ const fields=[...form.querySelectorAll('input,textarea,select')].filter(e=>
+  !e.disabled&&!e.readOnly&&e.type!=='file'&&e.id!=='fileSelector'&&e.id!=='influenceSearch');
+ return JSON.stringify(fields.map(e=>e.type==='checkbox'||e.type==='radio'?e.checked:e.value));
+}
+function protectModalDraft(form){
+ let baseline=formDraft(form);
+ // Editors initialize their controls immediately after the modal opens.
+ queueMicrotask(()=>{baseline=formDraft(form)});
+ form.hasDraftChanges=()=>formDraft(form)!==baseline||attachmentDraftChanged.get(form)?.();
+ const requestClose=()=>{
+  const changed=form.hasDraftChanges();
+  if(!changed||confirm('Discard unsaved changes?'))closeModal();
+ };
+ el('modalX').onclick=requestClose;
+ el('cancelModal').onclick=requestClose;
+}
+function modal(content,heading,sub,onSubmit){el('modalHost').innerHTML=`<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(heading)}"><div class="modal-head"><div><h2>${esc(heading)}</h2><p>${esc(sub)}</p></div><button class="x" type="button" id="modalX" aria-label="Close">×</button></div><form id="editorForm"><div class="modal-body">${content}</div><div class="modal-footer"><button type="button" class="btn ghost" id="cancelModal">Cancel</button><button class="btn" type="submit">Save</button></div></form></div></div>`;protectModalDraft(el('editorForm'));el('editorForm').onsubmit=e=>{e.preventDefault();if(readonly()||dirty)return;const fd=new FormData(e.target);run(async()=>{
+ await onSubmit(fd);
+ if(dirty){reason=heading;await saveSnapshot(reason)}
+})}}
+const field=(name,label,value='',opts={})=>`<div class="field ${opts.full?'full':''}"><label for="f_${name}">${esc(label)}</label>${opts.type==='textarea'?`<textarea id="f_${name}" name="${name}" ${opts.required?'required':''}>${esc(value)}</textarea>`:opts.choices?`<select id="f_${name}" name="${name}">${opts.choices.map(c=>`<option ${c===value?'selected':''}>${esc(c)}</option>`).join('')}</select>`:`<input id="f_${name}" name="${name}" value="${esc(value)}" ${opts.required?'required':''} ${opts.readonly?'readonly':''} maxlength="160" ${opts.placeholder?'placeholder="'+esc(opts.placeholder)+'"':''}>`}</div>`;
+function getValues(fd){return {related:fd.getAll('related'),contributors:textValue(fd,'contributors'),...Object.fromEntries(['title','description','detailId','applicability','version','status'].map(k=>[k,String(fd.get(k)||'').trim()]))}}
+// Each row runs from coral through violet and rose to neutral gray.
+const BRANCH_PALETTE=[
+ ['#FFD9D7','#FFE1C6','#FFF0B8','#E0F1C0','#C6F2E0','#C1EFF3','#CDE2FF','#E7D8FF','#FFD5E9','#E8E8E8'],
+ ['#FFB6AE','#FFCA97','#FFE28A','#C3E59A','#95E1BF','#8CDEE6','#A6C8FA','#CDB5F7','#F7ADD1','#C9C9C9'],
+ ['#F28E88','#F3A96D','#EDC962','#A0CD75','#6FC6A3','#6CC1CE','#80A9ED','#AB93E2','#E689B5','#A4A4A4']
+];
+function validHexColor(v){return /^#[0-9a-f]{6}$/i.test(String(v||''))}
+function normalizedHex(value){
+ const v=value.trim();
+ return (/^[0-9a-f]{6}$/i.test(v)?'#'+v:v).toLowerCase();
+}
+function setBranchColorFromEditor(b,form){
+ const input=form.querySelector('#branchColorHex');
+ if(!input)return true;
+ const color=normalizedHex(input.value);
+ if(!validHexColor(color)){
+  activateEditTab('color');
+  input.setCustomValidity('Enter a six-digit hex color, such as #AABBCC.');
+  input.reportValidity();return false;
+ }
+ input.setCustomValidity('');
+ if(color!==b.color.toLowerCase()){
+  b.color=color;
+  b.colorOverride=color;
+ }
+ return true;
+}
+function initBranchColorEditor(b){
+ const picker=el('branchColorPicker'),hex=el('branchColorHex'),palette=el('branchPalette');
+ const hues=['Coral','Peach','Yellow','Lime','Mint','Aqua','Blue','Violet','Pink','Gray'];
+ const tones=['Light','Medium','Deep'];
+ const buttons=[];
+ function highlight(value){
+  for(const btn of buttons)btn.setAttribute('aria-pressed',String(btn.value===value));
+ }
+ function update(value){
+  picker.value=value.toLowerCase();
+  hex.value=value.toUpperCase();
+  hex.setCustomValidity('');
+  highlight(picker.value);
+ }
+ BRANCH_PALETTE.forEach((row,i)=>row.forEach((color,j)=>{
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='branch-swatch';
+  btn.value=color.toLowerCase();btn.style.backgroundColor=color;
+  btn.title=tones[i]+' '+hues[j].toLowerCase()+' · '+color;
+  btn.setAttribute('aria-label',btn.title);
+  btn.addEventListener('click',()=>update(btn.value));
+  buttons.push(btn);
+ }));
+ palette.replaceChildren(...buttons);
+ picker.addEventListener('input',()=>update(picker.value));
+ hex.addEventListener('input',()=>{
+  const next=normalizedHex(hex.value);
+  hex.setCustomValidity('');
+  if(validHexColor(next))picker.value=next;
+  highlight(next);
+ });
+ hex.addEventListener('change',()=>{
+  const next=normalizedHex(hex.value);
+  if(validHexColor(next))update(next);
+ });
+ update(b.color);
+}
+// Tab switching only changes modal content visibility; it never redraws the
+// SVG graph or changes the canvas scroll position.
+function activateEditTab(name,focus=false){
+ const form=el('editorForm');
+ form.querySelector('[type=submit]').hidden=name==='danger'||readonly()||dirty;
+ el('editDangerPanel').resetDecision?.();
+ const tabs=[...document.querySelectorAll('[data-editor-tab]')];
+ for(const tab of tabs){
+  const selected=tab.dataset.editorTab===name;
+  tab.setAttribute('aria-selected',String(selected));
+  tab.tabIndex=selected?0:-1;
+  const panel=el(tab.getAttribute('aria-controls'));
+  if(panel)panel.hidden=!selected;
+  if(selected&&focus)tab.focus();
+ }
+}
+function initEditTabs(){
+ const tabs=[...document.querySelectorAll('[data-editor-tab]')];
+ if(!tabs.length)return;
+ for(const tab of tabs){
+  tab.addEventListener('click',()=>activateEditTab(tab.dataset.editorTab));
+  tab.addEventListener('keydown',event=>{
+   const current=tabs.indexOf(tab);
+   const next=event.key==='ArrowRight'?((current+1)%tabs.length):event.key==='ArrowLeft'?((current-1+tabs.length)%tabs.length):event.key==='Home'?0:event.key==='End'?tabs.length-1:-1;
+   if(next<0)return;
+   event.preventDefault();activateEditTab(tabs[next].dataset.editorTab,true);
+  });
+ }
+ // If a required detail field is invalid while another tab is visible,
+ // show its panel before the browser attempts to focus it.
+ el('editorForm').addEventListener('invalid',event=>{
+  if(event.target.closest('#editDetailsPanel'))activateEditTab('details');
+  else if(event.target.closest('#editColorPanel'))activateEditTab('color');
+ },true);
+}
+// A tip has no dependents. Display order and withdrawal markers do not define ancestry.
+function deletionPlan(d,n){
+ const blocked=reason=>({kind:'blocked',reason});
+ const prev=nodeById(d,n.parentId);
+ if(!prev)return blocked('The first main commit anchors the detail. Only Triple-danger zone can remove the entire detail.');
+ const forks=d.branches.filter(b=>b.originNodeId===n.id);
+ if(forks.length)return blocked('This commit is the parent of '+forks.map(b=>'“'+branchName(d,b.id)+'”').join(', ')+'. The fork still depends on it.');
+ if(n.mergeParentId||n.operation==='merge')return blocked('This merge commit joins two histories. Use Triple-danger zone to remove it and its descendants.');
+ const merge=d.nodes.find(x=>x.mergeParentId===n.id);
+ if(merge)return blocked('This commit was merged into '+branchName(d,merge.branchId)+' · Rev '+merge.version+'. That merge still references it.');
+ const children=d.nodes.filter(x=>x.parentId===n.id);
+ if(children.length>1||children.some(x=>x.branchId!==n.branchId))return blocked('This commit has multiple paths or a child on another branch. The fork still depends on it.');
+ const lane=d.nodes.filter(x=>x.branchId===n.branchId);
+ const next=children[0];
+ if(!next){
+  const solo=n.branchId!=='main'&&lane.length===1;
+  const note=solo?'This is the only commit on “'+branchName(d,n.branchId)+'”. Deleting it also removes that branch. Its parent stays in place.':
+   lane.at(-1)===n&&lane.at(-2)===prev?'Rev '+prev.version+' becomes the endpoint.':'Other commits and their parent links stay in place.';
+  return {kind:'tip',prev,note};
+ }
+ if(prev.branchId!==n.branchId)return blocked('This commit starts a development branch. A later revision depends on it.');
+ if(next.mergeParentId||next.operation==='merge')return blocked('Rev '+next.version+' uses this commit as a merge parent. Deleting it would rewrite the merge.');
+ const index=lane.findIndex(x=>x.id===n.id);
+ if(lane[index-1]!==prev||lane[index+1]!==next)return blocked('The recorded links do not form a single continuous sequence here. Review the affected commits in Triple-danger zone.');
+ return {kind:'middle',prev,next};
+}
+// Follow both parents forward, including dependencies that cross branches at a merge.
+function removalPlan(d,n,tree){
+ const ids=new Set([n.id]);
+ if(tree){
+  const outgoing=new Map(),origins=new Map(d.branches.map(b=>[b.id,b.originNodeId]));
+  for(const x of d.nodes){
+   for(const id of [x.parentId,x.mergeParentId,origins.get(x.branchId)]){
+    if(!id)continue;
+    if(!outgoing.has(id))outgoing.set(id,[]);
+    outgoing.get(id).push(x.id);
+   }
+  }
+  // Set iteration visits newly added IDs once, including converging paths.
+  for(const id of ids)for(const child of outgoing.get(id)||[])ids.add(child);
+ }
+ const removed=d.nodes.filter(x=>ids.has(x.id)),remaining=d.nodes.filter(x=>!ids.has(x.id));
+ const kept=new Set(remaining.map(x=>x.branchId)),affected=new Set(removed.map(x=>x.branchId));
+ const branches=d.branches.filter(b=>affected.has(b.id)&&!kept.has(b.id));
+ return {ids,removed,remaining,branches,whole:!remaining.length};
+}
+function applyDecision(d,n,action){
+ const at=timestamp(),event={at,commitId:n.id,branchId:n.branchId,version:n.version,type:action};
+ let selectedId=n.id;
+ if(action==='withdraw'){
+  check(!n.withdrawnAt,'This commit has already been withdrawn.');
+  n.withdrawnAt=at;
+ }else if(action==='reinstate'){
+  check(n.withdrawnAt,'This commit is already active.');
+  event.withdrawnAt=n.withdrawnAt;
+  delete n.withdrawnAt;
+ }else{
+  const tree=action==='tree',plan=deletionPlan(d,n);
+  check(tree||((action==='tip'||action==='middle')&&plan.kind===action),plan.reason||'Deletion is not allowed for this commit.');
+  const cut=removalPlan(d,n,tree);
+  const next=action==='middle'?plan.next:null;
+  if(next)next.parentId=n.parentId;
+  event.type=tree?'deleteTree':'delete';event.parentId=n.parentId;event.successorId=next?.id||null;
+  event.removedIds=[...cut.ids];event.removedBranches=cut.branches;
+  const archive=d.archivedNodes??=[];
+  for(const x of cut.removed)archive.push({...x,archivedAt:at,archiveReason:tree?'Delete with descendants':'Delete'});
+  d.nodes=cut.remaining;
+  for(const survivor of d.nodes){
+   if(survivor.influences)survivor.influences=survivor.influences.filter(id=>!cut.ids.has(id));
+  }
+  d.branches=d.branches.filter(b=>!cut.branches.includes(b));
+  selectedId=next?.id||nodeById(d,n.parentId)?.id||d.nodes[0]?.id||null;
+ }
+ (d.operations??=[]).push(event);
+ return selectedId;
+}
+function decisionState(before,d,n,action){
+ const copy=structuredClone(d),selectedNodeId=applyDecision(copy,nodeById(copy,n.id),action);
+ if(copy.nodes.length)return {...before,details:before.details.map(x=>x===d?copy:x),selectedNodeId};
+ check(action==='tree','Only a confirmed deletion of the whole detail can remove its root.');
+ // Earlier project snapshots keep the original detail and its references.
+ const details=before.details.filter(x=>x!==d).map(x=>{
+  if(!x.nodes.some(y=>y.related?.includes(d.id)))return x;
+  return {...x,nodes:x.nodes.map(y=>y.related?.includes(d.id)?{...y,related:y.related.filter(id=>id!==d.id)}:y)};
+ });
+ return {details,activeDetailId:details[0]?.id||null,selectedNodeId:details[0]?.nodes[0]?.id||null};
+}
+function removalWarning(d,n,cut){
+ const count=cut.removed.length;
+ const scope=cut.whole?'This removes the entire detail “'+d.detailId+'” from Managed Details, including its main branch.':
+  'This removes the selected commit and all commits that depend on it. Earlier work and unrelated branches stay in place.';
+ const notes=[scope];
+ if(cut.whole&&state.details.some(x=>x!==d&&x.nodes.some(y=>y.related?.includes(d.id))))notes.push('Links to this detail under “Also affects” will be removed from other details.');
+ if(cut.removed.some(x=>x.id!==n.id&&cut.ids.has(x.mergeParentId)))notes.push('This follows a merge into another line of work. The merge and its later revisions will also disappear.');
+ if(cut.branches.length)notes.push('This also removes '+cut.branches.map(b=>'“'+branchName(d,b.id)+'”').join(', ')+'.');
+ if(cut.removed.some(x=>['Issued','Accepted design intent'].includes(x.status)))notes.push('These revisions include issued or accepted work. Others may already rely on it.');
+ notes.push('Consider withdrawing this commit to preserve the graph. To combine work, review merge options first. A merge retains its source link and can extend this deletion to the receiving branch.');
+ notes.push('Earlier saves remain in History. Working files and archived attachments stay on disk.');
+ return {title:'Delete '+count+' commit'+(count===1?'':'s')+(cut.whole?' and the entire detail?':'?'),text:notes.join('\n\n')};
+}
+function affectedList(d,cut){
+ return '<ul aria-label="Commits to remove">'+cut.removed.map(x=>'<li><strong>'+esc(branchName(d,x.branchId))+' · Rev '+esc(x.version)+'</strong> · '+esc(x.title)+(x.withdrawnAt?' · Withdrawn':'')+(x.mergeParentId?' · Merge':'')+' · '+esc(x.status)+'</li>').join('')+'</ul>';
+}
+function renamePair(label,oldValue,newValue){
+ if(oldValue===newValue)return '';
+ return '<div class="rename-pair"><b>'+esc(label)+'</b><span>'+esc(oldValue)+'</span><span aria-hidden="true">→</span><strong>'+esc(newValue)+'</strong></div>';
+}
+function isMainStart(d,n){
+ return !!d&&!!n&&n.branchId==='main'&&!n.parentId&&!n.mergeParentId&&d.nodes.find(x=>x.branchId==='main')===n;
+}
+function canRename(d){
+ return !readonly()&&!dirty&&active()===d&&isMainStart(d,selected());
+}
+function openRename(d){
+ if(!canRename(d))return;
+ const r=repo;
+ let plan=null;
+ const content=`<div id="renameFields">
+  ${field('renameId','Permanent detail ID',d.detailId,{required:true,full:true})}
+  ${field('renameTitle','Detail title',d.title,{required:true,full:true})}
+  <div class="field full"><p class="support">Change either field or both. You’ll review how this affects the project’s history before anything is saved.</p></div>
+ </div>
+ <section id="renamePreview" hidden>
+  <div id="renameChanges"></div>
+  <p id="renameScope"></p>
+  <div class="rename-warning" role="alert"><b>Update external references separately</b>VisualGit will update this detail throughout the project’s history. Anything outside VisualGit stays unchanged. You’ll need to update drawing contents, file and folder names, issued documents and external references yourself.</div>
+  <div id="renameActions"><button type="button" class="btn ghost" id="renameBack">Go back</button>
+  <button type="button" class="btn" id="renameProceed">Proceed to rename</button></div>
+ </section><div id="renameProgress" role="status" aria-live="polite"></div>`;
+ modal(content,'Rename detail','Applies to every branch of this detail.',async fd=>{
+  if(plan||form!==el('editorForm'))return;
+  try{
+   const edit=renameValues(d,textValue(fd,'renameId'),textValue(fd,'renameTitle'));
+   progress('Checking saved history…');
+   plan=await reviewRename(r,edit,progress);
+   el('renameChanges').innerHTML=renamePair('Permanent detail ID',d.detailId,edit.detailId)+renamePair('Detail title',d.title,edit.title);
+   const titleNote=edit.title!==d.title?' Inherited titles will change on Main and every branch. Custom revision titles will stay as written.':' Revision titles will stay as written.';
+   el('renameScope').textContent='This updates '+plan.count+' saved '+(plan.count===1?'version':'versions')+' of this detail, including archived commits.'+titleNote;
+   progress('');showPreview(true);
+  }catch(e){plan=null;progress(e.message,true)}
+ });
+ const form=el('editorForm'),submit=form.querySelector('[type=submit]'),notice=el('renameProgress');
+ const progress=(text,error=false)=>{notice.classList.toggle('error',error);notice.textContent=text};
+ const showPreview=on=>{
+  el('renameFields').hidden=on;
+  el('renamePreview').hidden=!on;
+  submit.hidden=on;submit.disabled=on;
+ };
+ submit.textContent='Review rename';
+ el('renameBack').onclick=()=>{plan=null;showPreview(false);progress('');el('f_renameId').focus()};
+ el('renameProceed').onclick=()=>run(async()=>{
+  if(!plan||form!==el('editorForm')||el('renamePreview').hidden)return;
+  try{await commitRename(r,plan,progress)}
+  catch(e){plan=null;showPreview(false);progress(e.message,true)}
+ });
+ el('f_renameId').focus();
+}
+function dangerPanel(d,n){
+ const plan=deletionPlan(d,n),locked=readonly()||dirty;
+ const label=d.detailId+' · '+branchName(d,n.branchId)+' · Rev '+n.version+' · '+(n.status||'Working');
+ const tipText=plan.kind==='tip'?plan.note:plan.kind==='middle'?'Rev '+plan.next.version+' depends on this commit. See Double-danger zone below.':plan.reason;
+ const midText=plan.kind==='middle'?'Remove Rev '+n.version+' and connect Rev '+plan.prev.version+' directly to Rev '+plan.next.version+'.':
+  'Only a commit between two directly connected revisions on the same branch is eligible.';
+ const withdrawText=n.withdrawnAt?'Withdrawn on '+new Date(n.withdrawnAt).toLocaleString()+'. Reinstate it in its original position.':
+  'Mark this revision as withdrawn. Keep its position, attachments and history.';
+ const cut=removalPlan(d,n,true),count=cut.removed.length;
+ const treeText=cut.whole?'Remove this entire detail and all its branches. Review the affected commits first.':
+  count===1?'Only this commit is affected. Review the impact before deleting.':'Review all '+count+' affected commits, including any dependent forks and merges.';
+ const row=(title,desc,id,button,allow)=>`<div class="risk-row"><div><h4>${title}</h4><p id="${id}Info">${esc(desc)}</p></div>
+   <button type="button" id="${id}" aria-describedby="${id}Info" aria-label="${title}" class="btn risk-action" ${allow&&!locked?'':'disabled'}>${button}</button></div>`;
+ return `<div class="risk-panel">
+   <div class="risk-context">${esc(label)}</div>
+   ${locked?'<p class="risk-note">Read only. Open the latest saved project to make changes.</p>':''}
+   <div id="riskOptions">
+    <div class="risk-group">
+     ${!locked&&isMainStart(d,n)?row('Rename detail','Update the permanent ID and inherited titles across all branches and project history.','renameDetail','Rename',true):''}
+     ${row('Delete endpoint',tipText,'deleteTip','Delete',plan.kind==='tip')}
+     ${row(n.withdrawnAt?'Reinstate commit':'Withdraw commit',withdrawText,'withdrawNode',n.withdrawnAt?'Reinstate':'Withdraw',true)}
+    </div>
+    <h3 class="risk-heading">Double-danger zone</h3>
+    <div class="risk-group risk-deep">${row('Delete intermediate commit',midText,'deleteMiddle','Delete',plan.kind==='middle')}</div>
+    <h3 class="risk-heading">Triple-danger zone</h3>
+    <div class="risk-group risk-tree">${row('Delete commit and descendants',treeText,'deleteTree','Delete',true)}</div>
+    <p class="risk-note">Working files and archived attachments are preserved. Earlier saves remain available in History.</p>
+   </div>
+   <div id="riskConfirm" class="risk-confirm" hidden>
+    <h3 id="riskTitle" tabindex="-1"></h3><p id="riskWarning" role="alert"></p>
+    <div id="riskList" hidden></div>
+    <div class="risk-actions"><button type="button" class="btn ghost" id="riskBack">Go back</button>
+     <button type="button" class="btn" id="riskProceed"></button></div>
+   </div>
+   <p id="riskMessage" role="status"></p>
+  </div>`;
+}
+function initDanger(d,n){
+ const form=el('editorForm'),panel=el('editDangerPanel'),options=el('riskOptions'),warning=el('riskConfirm');
+ const proceed=el('riskProceed'),back=el('riskBack'),message=el('riskMessage'),list=el('riskList');
+ const toggle=n.withdrawnAt?'reinstate':'withdraw';
+ let pending=null;
+ function reset(){
+  pending=null;warning.hidden=true;options.hidden=false;message.textContent='';
+  list.hidden=true;list.replaceChildren();proceed.disabled=true;
+ }
+ panel.resetDecision=reset;
+ back.onclick=()=>{const origin=pending?.origin;reset();origin?.focus()};
+ function ready(){
+  if(readonly()||dirty||form!==el('editorForm')||d!==active()||n!==selected()||panel.hidden)return false;
+  if(form.hasDraftChanges()){
+   message.textContent='You have unsaved edits. Save them in Details or cancel the edit before continuing.';
+   message.scrollIntoView?.({block:'nearest'});
+   return false;
+  }
+  return true;
+ }
+ if(isMainStart(d,n)&&!readonly()&&!dirty)el('renameDetail').onclick=()=>{
+  if(!pending&&!busy&&ready())openRename(d);
+ };
+ function ask(action,origin,event){
+  if(!ready()||pending)return;
+  const plan=deletionPlan(d,n),tree=action==='tree',change=action===toggle;
+  if(!tree&&!change&&plan.kind!==action)return;
+  pending={action,origin,opened:event?.timeStamp,x:event?.clientX,y:event?.clientY};
+  const rev='Rev '+n.version;
+  let title,text;
+  if(tree){
+   const cut=removalPlan(d,n,true);
+   pending.count=cut.removed.length;
+   ({title,text}=removalWarning(d,n,cut));
+   text+=influenceRemovalNote(d,cut.ids);
+   list.innerHTML=affectedList(d,cut);list.hidden=false;list.scrollTop=0;
+  }else if(change){
+   const restore=action==='reinstate';
+   title=restore?'Reinstate this commit?':'Withdraw this commit?';
+   text=restore?'This returns '+rev+' to its original appearance and removes the withdrawal marker. Both actions remain in History.':'This marks '+rev+' as withdrawn in the graph.';
+   text+=' Its attachments, review status and connections stay in place. Later revisions remain unchanged.';
+  }else{
+   title=action==='tip'?'Delete this endpoint?':'Delete this intermediate commit?';
+   text=action==='tip'?'This removes '+rev+' from the active graph. '+plan.note:
+    'This rewrites the active branch history. Rev '+plan.prev.version+' will connect directly to Rev '+plan.next.version+', skipping '+rev+'. Later drawings will still contain any changes introduced here. Their revision numbers stay the same.\n\nConsider withdrawing this revision to keep its place in history. If you want to combine work, consider a branch merge. A merge keeps the source commit linked.';
+   if(['Issued','Accepted design intent'].includes(n.status))text='This revision is marked “'+n.status+'”. Others may already be relying on it.\n\n'+text;
+   text+='\n\nEarlier saves remain in History. No working files or archived attachments will be deleted.';
+  }
+  if(!change&&!tree)text+=influenceRemovalNote(d,new Set([n.id]));
+  el('riskTitle').textContent=title;el('riskWarning').textContent=text;
+  proceed.textContent=change?'Proceed to '+action:'Proceed to delete';
+  message.textContent='';options.hidden=true;warning.hidden=false;proceed.disabled=false;
+  form.querySelector('.modal-body').scrollTop=0;
+  el('riskTitle').focus();
+ }
+ for(const [id,action] of [['deleteTip','tip'],['withdrawNode',toggle],['deleteMiddle','middle'],['deleteTree','tree']]){
+  const button=el(id);
+  button.onclick=e=>{if(!button.disabled)ask(action,button,e)};
+ }
+ proceed.onclick=e=>run(async()=>{
+  if(!pending||warning.hidden||!ready())return;
+  const {action,x,y,opened,count}=pending;
+  // Guard a repeated click at the old position without swallowing a deliberate click elsewhere.
+  if(e?.detail>0&&e.timeStamp-opened<500&&Math.hypot(e.clientX-x,e.clientY-y)<8){
+   message.textContent='Please review the warning and click '+proceed.textContent+' again.';
+   return;
+  }
+  reset();
+  const before=state,next=decisionState(before,d,n,action);
+  const verb=action==='withdraw'?'Withdraw':action==='reinstate'?'Reinstate':action==='tree'?
+   (next.details.length<before.details.length?'Delete entire detail':'Delete commit and descendants'):'Delete';
+  const label=verb+' · '+d.detailId+' · '+branchName(d,n.branchId)+' · Rev '+n.version;
+  state=next;
+  try{await saveSnapshot(label)}catch(e){state=before;throw e}
+  closeModal();render();
+  tell(action==='withdraw'?'Commit withdrawn':action==='reinstate'?'Commit reinstated':action==='tree'?
+   'Removed '+count+(count===1?' commit':' commits')+' from the active graph':'Commit removed from the active graph');
+ });
+ reset();
+}
+// The four compact fields share two rows in both detail editors.
+function detailFields(item,contributors=''){
+ return field('title','Detail title',item.title,{required:true})+
+  field('applicability','Building location',item.applicability)+
+  field('status','Status',item.status,{choices:['Working','Manufacturer proposed','Architect review','Coordination','Accepted design intent','Issued','On hold']})+
+  field('contributors','Contributors',contributors,{placeholder:'Names or organizations'})+
+  field('description','Description',item.description,{type:'textarea',full:true});
+}
+function openNewMain(){
+ const content=field('detailId','Permanent detail ID','CW-DTL-0001',{required:true})+
+  field('version','Initial revision','01',{required:true})+
+  detailFields({title:'Typical curtain wall condition',status:'Working'})+
+  field('initiator','Main branch initiated by','',{full:true})+attachmentPanel();
+ const files=[];
+ modal(content,'Create main detail','The first node is the initial commit. Its permanent ID stays with its development history.',async fd=>{let data=getValues(fd);if(!data.detailId||!data.title||!data.version)return tell('Detail ID, title, and revision are required');checkDetailLabel(repo,data.detailId);await prepare();let root=nodeData(null,{...data,files},true),d={id:uid(),initiator:textValue(fd,'initiator'),detailId:data.detailId,title:data.title,nodes:[root],branches:[],colorScheme:COLOR_SCHEME,createdAt:timestamp()};state.details.push(d);el('detailSearch').value='';state.activeDetailId=d.id;state.selectedNodeId=root.id;persist();closeModal();render();el('canvasWrap').scrollLeft=0;tell('Main detail created')});const prepare=initFiles(files)}
+// These are citations to existing commits, independent of graph ancestry.
+function influenceLabel(d,n){
+ return (n.branchId==='main'?'Main':branchName(d,n.branchId))+' · Rev '+n.version;
+}
+function influencePanel(d,n){
+ const selected=new Set(n.influences||[]);
+ const colors=new Map(d.branches.map(b=>[b.id,b.color]));
+ const options=d.nodes.filter(x=>x.id!==n.id).reverse();
+ options.sort((a,b)=>Number(selected.has(b.id))-Number(selected.has(a.id)));
+ const rows=options.map(x=>{
+  const color=colors.get(x.branchId)||MAIN_COLOR;
+  const notes=[x.withdrawnAt?'Withdrawn':x.status,x.contributors,x.applicability].filter(Boolean);
+  if(x.influences?.includes(n.id))notes.push('Cites this commit');
+  return `<label class="influence-option">
+   <input type="checkbox" name="influences" value="${esc(x.id)}" ${selected.has(x.id)?'checked':''}>
+   <span class="influence-dot" style="background:${validHexColor(color)?color:MAIN_COLOR}"></span>
+   <span class="influence-caption"><b>${esc(influenceLabel(d,x))}</b>
+    <span>${esc(x.title)}</span><small>${esc(notes.join(' · '))}</small></span>
+  </label>`;
+ }).join('');
+ return `<div class="influence-body">
+  <div class="influence-head"><h3>Influenced by</h3><span id="influenceCount" role="status">${selected.size} selected</span></div>
+  <p>Choose the commits that informed <strong>${esc(influenceLabel(d,n))}</strong>. A thin dashed arrow points to each source. These links leave the branch history intact.</p>
+  ${options.length?`<input id="influenceSearch" type="search" placeholder="Filter by branch, revision, title or contributor…" aria-label="Filter commits" autocomplete="off" aria-controls="influenceList">
+  <div id="influenceList" role="group" aria-label="Source commits">${rows}</div>
+  <p id="influenceEmpty" hidden>No matching commits. Try a different search.</p>`:
+  '<p class="influence-empty">This is the only commit in this detail. Add another commit or branch to link feedback.</p>'}
+ </div>`;
+}
+function initInfluences(d){
+ if(d.nodes.length<2)return;
+ const input=el('influenceSearch'),list=el('influenceList');
+ const rows=Array.from(list.querySelectorAll('label'),row=>({row,text:row.textContent.toLowerCase()}));
+ list.onchange=()=>{el('influenceCount').textContent=list.querySelectorAll('input:checked').length+' selected'};
+ input.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
+ input.oninput=()=>{
+  const words=input.value.trim().toLowerCase().split(/\s+/);
+  let visible=0;
+  for(const {row,text} of rows){
+   row.hidden=!words.every(word=>text.includes(word));
+   if(!row.hidden)visible++;
+  }
+  el('influenceEmpty').hidden=visible!==0;
+  list.scrollTop=0;
+ };
+}
+function influenceSummary(d,n){
+ const cited=new Set(n.influences||[]);
+ function describe(label,commits){
+  if(!commits.length)return '';
+  const names=commits.slice(0,3).map(x=>influenceLabel(d,x)).join(', ');
+  return '<dt>'+label+'</dt><dd>'+esc(names)+(commits.length>3?' +'+(commits.length-3):'')+'</dd>';
+ }
+ return describe('Influenced by',d.nodes.filter(x=>cited.has(x.id)))+
+  describe('Cited by',d.nodes.filter(x=>x.influences?.includes(n.id)));
+}
+function validateInfluences(ids,owner,nodes){
+ check(Array.isArray(ids)&&new Set(ids).size===ids.length&&ids.every(id=>id!==owner&&nodes.has(id)),
+  'Select distinct commits from this detail. A commit cannot reference itself.');
+}
+function influenceRemovalNote(d,removed){
+ let count=0;
+ for(const n of d.nodes){
+  for(const id of n.influences||[])if(removed.has(id)||removed.has(n.id))count++;
+ }
+ return count?'\n\nThis removes '+count+' influence link'+(count===1?'':'s')+' from this graph. Influence links alone never cause another commit to be deleted.':'';
+}
+function openNodeModal(mode,original){const d=active(),s=original||selected();if(!d||!s)return;const isNew=mode==='commit',existing=isNew?{...s,version:nextUnusedRevision(d,s.branchId,s.version),files:[...s.files]}:s;let files=[...existing.files];const author=s.branchId==="main"?d.initiator:d.branches.find(b=>b.id===s.branchId)?.initiator;let html=`<div class="field full small-note">${esc(branchName(d,s.branchId))} · Initiated by ${esc(author||"Unspecified")}</div>`+field('detailId','Permanent detail ID',d.detailId,{required:true,readonly:true})+field('version','Revision',existing.version,{required:true})+detailFields(existing,isNew?'':s.contributors)+relatedFields(s)+attachmentPanel();
+// Branch colors are managed in their own tab for edits only; new commits
+// continue to use their existing branch's color automatically.
+let editedBranch=null, colorHtml='';
+if(!isNew){
+ if(s.branchId==='main')colorHtml=`<div class="field full"><div class="main-color-locked">Main branch color is set to black. Cannot be overridden.</div></div>`;
+ else{
+  editedBranch=d.branches.find(b=>b.id===s.branchId)||null;
+  if(editedBranch)colorHtml=`<div class="field full"><label for="branchColorPicker">Branch color · ${esc(editedBranch.name)}</label><div class="branch-color-controls"><input id="branchColorPicker" type="color" value="${esc(editedBranch.color)}" aria-label="Choose branch color"><input id="branchColorHex" type="text" value="${esc(editedBranch.color.toUpperCase())}" maxlength="7" spellcheck="false" aria-label="Branch color hex code"></div>
+  <div class="palette-label" id="branchPaletteLabel">Pastel colors</div>
+  <div class="branch-palette" id="branchPalette" role="group" aria-labelledby="branchPaletteLabel"></div>
+  <p class="support">Choose a preset, open the color picker to fine-tune it, or enter a hex code. Save applies the color to this branch and its outgoing forks. Incoming forks keep their parent color.</p></div>`;
+ }
+}
+if(!isNew&&s.branchId!=='main'){const branch=d.branches.find(b=>b.id===s.branchId);const parent=branch&&parentBranchId(d,branch);html+=`<div class="field full operation-panel"><h3>Branch history operations</h3><p>Merge this commit into its parent branch (${esc(branchName(d,parent))}), or replay its entire branch onto a different base. Save any edits above before using these actions.</p><div class="inline-row"><button type="button" class="btn small" id="mergeFromEditor">↗ Merge into parent</button><button type="button" class="btn ghost small" id="rebaseFromEditor">⑂ Rebase branch</button></div></div>`;}
+if(!isNew){
+ if(s.withdrawnAt)html='<div class="field full withdrawn-note">Withdrawn · '+esc(new Date(s.withdrawnAt).toLocaleString())+'</div>'+html;
+ html=`<div class="editor-tabs" role="tablist" aria-label="Edit commit sections"><button class="editor-tab" type="button" id="editDetailsTab" role="tab" aria-selected="true" aria-controls="editDetailsPanel" tabindex="0" data-editor-tab="details">Details</button><button class="editor-tab" type="button" id="editInfluencesTab" role="tab" aria-selected="false" aria-controls="editInfluencesPanel" tabindex="-1" data-editor-tab="influences">Influences</button><button class="editor-tab" type="button" id="editColorTab" role="tab" aria-selected="false" aria-controls="editColorPanel" tabindex="-1" data-editor-tab="color">Graphics</button><button class="editor-tab" type="button" id="editDangerTab" role="tab" aria-selected="false" aria-controls="editDangerPanel" tabindex="-1" data-editor-tab="danger">Danger zone</button></div><section id="editDetailsPanel" class="editor-panel" role="tabpanel" aria-labelledby="editDetailsTab">${html}</section><section id="editInfluencesPanel" class="editor-panel" role="tabpanel" aria-labelledby="editInfluencesTab" hidden>${influencePanel(d,s)}</section><section id="editColorPanel" class="editor-panel" role="tabpanel" aria-labelledby="editColorTab" hidden>${colorHtml}</section><section id="editDangerPanel" class="editor-panel" role="tabpanel" aria-labelledby="editDangerTab" hidden>${dangerPanel(d,s)}</section>`;
+}
+modal(html,isNew?'Add commit':'Edit commit',isNew?'Create another revision on the selected node’s branch.':'Update this commit’s metadata. Double-click a node to edit.',async fd=>{if(!isNew&&el('editDangerPanel').hidden===false)return;let data=getValues(fd);data.detailId=d.detailId;if(!data.version||!data.title)return tell('Title and revision are required');
+ if(!isNew){
+  const ids=fd.getAll('influences');
+  validateInfluences(ids,s.id,new Set(d.nodes.map(x=>x.id)));
+  if(ids.length||s.influences)data.influences=ids;
+ }
+ checkRevisionLabel(d,s.branchId,data.version,isNew?null:s);await prepare();if(editedBranch&&!setBranchColorFromEditor(editedBranch,el('editorForm')))return;if(isNew){let n=nodeData(s.id,{...data,files},false);n.branchId=s.branchId;markCustomTitle(n,s,d);d.nodes.push(n);state.selectedNodeId=n.id}else{if(labelKey(s.version)!==labelKey(data.version))s.formerVersions=[...new Set([...(s.formerVersions||[]),s.version])];markCustomTitle(data,s,d);Object.assign(s,{...data,files})}persist();closeModal();render();tell(isNew?'Commit added':'Commit updated')});
+if(!isNew)el('modalHost').querySelector('.modal')?.classList.add('edit-commit-modal');
+const prepare=initFiles(files,isNew,branchName(d,s.branchId));
+if(!isNew){initEditTabs();initInfluences(d);initDanger(d,s)}
+if(!isNew&&s.branchId!=='main'){el('mergeFromEditor').onclick=()=>openMergeModal(s.id);el('rebaseFromEditor').onclick=()=>openRebaseModal(s.id)}
+if(editedBranch)initBranchColorEditor(editedBranch);
+if(readonly()||dirty)viewOnly();}
+function openBranchModal(){const d=active(),s=selected();if(!d||!s)return;const defaultName=nextBranchName(d);modal(field('name','Branch name',defaultName,{required:true,full:true})+field('initiator','Branch initiated by','',{full:true})+field('contributors','Contributors · names or organizations','',{full:true})+`<div class="field full"><label>Branch origin</label><div class="warning">Branching from ${esc(s.detailId)} · Rev ${esc(s.version)}. Branches from main alternate below, above. Subbranches extend outward on their parent’s side.</div></div>`,'Create development branch','A new branch forks from the selected commit.',fd=>{let name=String(fd.get('name')||'').trim();if(!name)return tell('Enter a branch name');
+ check(!reservedBranches(d).has(branchKey(name)),'Branch name “'+name+'” is already used or reserved for this detail. Choose a different name.');
+ const color=generateBranchColor(d,s.id);let b={id:uid(),name,initiator:textValue(fd,'initiator'),color,originNodeId:s.id,createdAt:timestamp()};d.branches.push(b);let n=nodeData(s.id,{...s,contributors:textValue(fd,'contributors'),files:[...s.files]},false);n.branchId=b.id;markCustomTitle(n,s,d);d.nodes.push(n);state.selectedNodeId=n.id;persist();closeModal();render();tell('Branch created')})}
+// Merge stores a new parent-branch commit with a second-parent reference.
+// Only metadata snapshots/file references are combined; DWG contents are never diffed.
+function openMergeModal(sourceId){
+ const d=active(),source=nodeById(d,sourceId),branch=d?.branches.find(b=>b.id===source?.branchId);
+ if(!d||!source||!branch)return tell('Select a commit on a development branch');
+ const targetBranch=parentBranchId(d,branch),head=branchHead(d,targetBranch);
+ if(!head)return tell('The parent branch has no available commit');
+ if(ancestorsInclude(d,head.id,new Set([source.id])))return tell('This commit is already integrated into the current parent history');
+ hideTooltip();
+ const intro=`<div class="field full"><div class="operation-compare"><div><b>FROM · CHILD</b><strong>${esc(branchName(d,branch.id))}</strong><p>Rev ${esc(source.version)} · ${esc(source.title)}</p></div><div><b>INTO · PARENT</b><strong>${esc(branchName(d,targetBranch))}</strong><p>Latest: Rev ${esc(head.version)} · ${esc(head.title)}</p></div></div></div>`;
+ const collisions=source.files.filter(f=>head.files.some(h=>h.path===f.path&&h.sha256!==f.sha256));
+ const warning=collisions.length?`<div class="field full warning">Different snapshots at ${collisions.map(f=>esc(f.path)).join(', ')}. Choose which side to keep, or combine to preserve both.</div>`:'';
+ const info=warning+`<div class="field full"><div class="warning">Creates a new parent-branch commit with two ancestry links. Source metadata is proposed below for review; attached files remain references, and CAD/DWG contents are <b>not</b> automatically merged or compared.</div></div>`;
+ const fileOpts=['Use child commit attachments','Keep parent commit attachments','Combine attachment lists'];
+ modal(intro+field('version','New parent revision',nextUnusedRevision(d,targetBranch,head.version),{required:true})+field('status','Resulting status',source.status,{choices:['Working','Manufacturer proposed','Architect review','Coordination','Accepted design intent','Issued','On hold']})+field('title','Accepted detail title',source.title,{required:true,full:true})+field('description','Accepted description',source.description,{type:'textarea',full:true})+field('applicability','Building location',source.applicability,{full:true})+field('fileStrategy','Attachment handling',fileOpts[0],{choices:fileOpts,full:true})+field('mergeNote','Merge decision / coordination note','',{type:'textarea',full:true})+field('contributors','Contributors · names or organizations','',{full:true})+relatedFields({related:[...new Set([...(head.related||[]),...(source.related||[])])]})+info,'Merge into parent branch','Review the accepted snapshot; the child branch remains intact.',fd=>{
+  const version=String(fd.get('version')||'').trim(),title=String(fd.get('title')||'').trim();
+  if(!version||!title)return tell('Revision and title are required');
+  checkRevisionLabel(d,targetBranch,version);
+  const strategy=String(fd.get('fileStrategy'));
+  const files=strategy===fileOpts[1]?[...head.files]:strategy===fileOpts[2]?combine(head.files,source.files):[...source.files];
+  const result=nodeData(head.id,{contributors:textValue(fd,'contributors'),related:fd.getAll('related'),detailId:d.detailId,title,description:String(fd.get('description')||'').trim(),applicability:String(fd.get('applicability')||'').trim(),status:String(fd.get('status')||'Working'),version,files},false);
+  markCustomTitle(result,source,d);result.branchId=targetBranch;result.mergeParentId=source.id;result.mergeSourceBranchId=branch.id;
+  result.mergeNote=String(fd.get('mergeNote')||'').trim();result.operation='merge';
+  d.nodes.push(result);
+  if(!Array.isArray(d.operations))d.operations=[];
+  d.operations.push({type:'merge',at:timestamp(),sourceId:source.id,targetPreviousHeadId:head.id,resultId:result.id,sourceBranchId:branch.id,targetBranchId:targetBranch,note:result.mergeNote});
+  state.selectedNodeId=result.id;persist();closeModal();render();tell(`Merged into ${branchName(d,targetBranch)} · Rev ${result.version}`);
+ });
+ el('editorForm').querySelector('button[type=submit]').textContent='Create merge commit';
+}
+// Rebase replays branch snapshots using new node IDs and archives originals.
+function openRebaseModal(selectedId){
+ const d=active(),sel=nodeById(d,selectedId),branch=d?.branches.find(b=>b.id===sel?.branchId);
+ if(!d||!sel||!branch)return tell('Select a development branch to rebase');
+ const originals=d.nodes.filter(n=>n.branchId===branch.id),ids=new Set(originals.map(n=>n.id));
+ const previouslyMerged=d.nodes.find(n=>!ids.has(n.id)&&n.mergeParentId&&ids.has(n.mergeParentId));
+ if(previouslyMerged)return tell('This branch has an existing merge. Rebase is blocked to preserve its recorded ancestry.');
+ const candidates=d.nodes.filter(n=>!ids.has(n.id)&&!ancestorsInclude(d,n.id,ids));
+ if(!candidates.length)return tell('No safe base commits are available for this branch');
+ const orig=nodeById(d,branch.originNodeId);
+ const options=candidates.map(n=>`<option value="${esc(n.id)}" ${n.id===orig?.id?'selected':''}>${esc(branchName(d,n.branchId))} · Rev ${esc(n.version)} — ${esc(n.title)} (${esc(n.id.slice(-5))})</option>`).join('');
+ const html=`<div class="field full"><div class="operation-compare"><div><b>BRANCH</b><strong>${esc(branchName(d,branch.id))}</strong><p>${originals.length} commit(s) to replay</p></div><div><b>CURRENT BASE</b><strong>${esc(branchName(d,orig?.branchId))}</strong><p>Rev ${esc(orig?.version||'—')}</p></div></div></div><div class="field full"><label for="rebaseTarget">New base commit</label><select id="rebaseTarget" name="rebaseTarget" required>${options}</select><p class="support">You can choose a newer parent commit or a commit on another branch. Cyclic targets are excluded.</p></div><div class="field full"><label for="rebaseNote">Rebase reason / note</label><textarea name="rebaseNote" id="rebaseNote" placeholder="Why is this branch being moved?"></textarea></div><div class="field full"><div class="warning">Rebase rewrites the selected branch's commit identities and history links, while preserving its metadata snapshots. Original commits are archived in exported JSON. CAD/DWG files are not automatically updated or reconciled. Back up your graph before rebasing.</div></div>`;
+ modal(html,'Rebase development branch','Replay this branch onto a different base commit.',fd=>{
+  const targetId=String(fd.get('rebaseTarget')||'');
+  if(targetId===branch.originNodeId)return tell('Choose a different base commit');
+  const newBase=nodeById(d,targetId);
+  if(!newBase||ids.has(targetId)||ancestorsInclude(d,targetId,ids))return tell('That base would create an invalid ancestry cycle');
+  if(d.nodes.some(n=>!ids.has(n.id)&&n.mergeParentId&&ids.has(n.mergeParentId)))return tell('A merge now references this branch; rebase blocked');
+  const now=timestamp(),remap=new Map();
+  const replay=originals.map(n=>{const id=uid();remap.set(n.id,id);return {...n,id,files:[...n.files],originalId:n.id,createdAt:now,rebasedAt:now}});
+  replay.forEach((copy,i)=>{
+   const old=originals[i];copy.parentId=i===0?targetId:(remap.get(old.parentId)||remap.get(originals[i-1].id));
+   if(old.mergeParentId)copy.mergeParentId=remap.get(old.mergeParentId)||old.mergeParentId;
+  });
+  if(!Array.isArray(d.archivedNodes))d.archivedNodes=[];
+  d.archivedNodes.push(...originals.map(n=>({...n,files:[...n.files],archivedAt:now,archiveReason:'Rebase',rebasedTo:remap.get(n.id)})));
+  d.nodes=d.nodes.filter(n=>!ids.has(n.id)).concat(replay);
+  for(const other of d.branches){if(other.id===branch.id)other.originNodeId=targetId;
+   else if(remap.has(other.originNodeId))other.originNodeId=remap.get(other.originNodeId);
+  }
+  // Repoint nested branches spawned from rebased commits; past merged ancestry was blocked above.
+  for(const n of d.nodes){if(remap.has(n.parentId))n.parentId=remap.get(n.parentId);
+   if(n.influences)n.influences=n.influences.map(id=>remap.get(id)||id);
+   if(remap.has(n.mergeParentId))n.mergeParentId=remap.get(n.mergeParentId);
+  }
+  if(!Array.isArray(d.operations))d.operations=[];
+  d.operations.push({type:'rebase',at:now,branchId:branch.id,fromBaseId:orig?.id||null,toBaseId:targetId,oldCommitIds:[...ids],newCommitIds:replay.map(n=>n.id),note:String(fd.get('rebaseNote')||'').trim()});
+  state.selectedNodeId=remap.get(sel.id);persist();closeModal();render();tell(`Rebased ${branch.name} onto Rev ${newBase.version}`);
+ });
+ el('editorForm').querySelector('button[type=submit]').textContent='Rebase branch';
+}
+// Incremental SHA-256 for large drawings. Only one chunk is read at a time.
+const K = new Uint32Array([
+ 0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+ 0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+ 0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+ 0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+ 0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+ 0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+ 0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+ 0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+]);
+const hexBytes = bytes => Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+async function sha(file){
+ const chunk=4*1024*1024;
+ if(file.size<=chunk && crypto.subtle)
+  return hexBytes(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())));
+ const h=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+ const w=new Uint32Array(64),rot=(v,n)=>(v>>>n)|(v<<(32-n));
+ for(let offset=0;;offset+=chunk){
+  const end=Math.min(file.size,offset+chunk),last=end===file.size,len=end-offset;
+  let data=await file.slice(offset,end).arrayBuffer();
+  if(last){
+   const buf=new Uint8Array(Math.ceil((len+9)/64)*64);
+   buf.set(new Uint8Array(data));buf[len]=128;
+   data=buf.buffer;
+   new DataView(data).setBigUint64(data.byteLength-8,BigInt(file.size)*8n);
+  }
+  const v=new DataView(data);
+  for(let pos=0;pos<data.byteLength;pos+=64){
+   for(let j=0;j<16;j++)w[j]=v.getUint32(pos+4*j);
+   for(let j=16;j<64;j++){
+    const x=w[j-15],y=w[j-2];
+    w[j]=w[j-16]+(rot(x,7)^rot(x,18)^(x>>>3))+w[j-7]+(rot(y,17)^rot(y,19)^(y>>>10));
+   }
+   let a=h[0],b=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],z=h[7];
+   for(let j=0;j<64;j++){
+    const t=z+(rot(e,6)^rot(e,11)^rot(e,25))+((e&f)^(~e&g))+K[j]+w[j];
+    const u=(rot(a,2)^rot(a,13)^rot(a,22))+((a&b)^(a&c)^(b&c));
+    z=g;g=f;f=e;e=(d+t)|0;d=c;c=b;b=a;a=(t+u)|0;
+   }
+   h[0]+=a;h[1]+=b;h[2]+=c;h[3]+=d;h[4]+=e;h[5]+=f;h[6]+=g;h[7]+=z;
+  }
+  if(last)break;
+ }
+ return Array.from(h,x=>x.toString(16).padStart(8,'0')).join('');
+}
+
+// Keep the source name and project path independent of the object key.
+async function fingerprint(file,path,name=file.name){
+ parts(path);
+ return {path,name,sha256:await sha(file),size:file.size,lastModified:file.lastModified,capturedAt:timestamp()};
+}
+const fileKey=f=>f.path+'\n'+f.sha256;
+function combine(a,b){return [...new Map([...a,...b].map(f=>[fileKey(f),f])).values()]}
+function classify(f,staged){
+ const previous=state.details.flatMap(d=>[...d.nodes,...(d.archivedNodes||[])]).flatMap(n=>n.files).concat(staged);
+ const identical=previous.find(x=>x.sha256===f.sha256);
+ if(identical)return identical.name===f.name?'Identical bytes · archive reused':'Identical bytes under another name';
+ if(previous.some(x=>x.path===f.path))return 'Changed bytes at this path';
+ if(previous.some(x=>x.name===f.name))return 'Same name, different content';
+ return 'New file';
+}
+// Use one raster representation per clipboard item. Never read clipboard text.
+const imageExtensions=new Map([
+ ['image/png','png'],['image/jpeg','jpg'],['image/webp','webp'],['image/gif','gif'],
+ ['image/bmp','bmp'],['image/avif','avif'],['image/tiff','tif'],['image/x-icon','ico']
+]);
+function clipboardStem(detail,branch,revision){
+ check(detail.trim()&&revision.trim(),'Enter a detail ID and revision before pasting.');
+ const components=[detail,branch,revision].map(s=>s.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g,'-').replace(/[. ]+$/,'')||'-');
+ // Keep all three parts when the file system name limit is reached.
+ const encoder=new TextEncoder();
+ const words=components.map(s=>Array.from(s));
+ const lengths=components.map(s=>encoder.encode(s).length);
+ while(lengths[0]+lengths[1]+lengths[2]>230){
+  const i=lengths.indexOf(Math.max(...lengths));
+  lengths[i]-=encoder.encode(words[i].pop()).length;
+ }
+ const stem=words.map(w=>w.join('')).join('_');
+ return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])\./i.test(stem)?'_'+stem:stem;
+}
+async function readClipboardImages(){
+ const hint='Use Ctrl+V or ⌘V in this window to paste an image.';
+ if(!navigator.clipboard?.read)throw Error('Direct clipboard access is unavailable. '+hint);
+ try{
+  const items=await navigator.clipboard.read();
+  const images=[];
+  for(const item of items){
+   const type=[...imageExtensions.keys()].find(t=>item.types.includes(t));
+   if(type)images.push(await item.getType(type));
+  }
+  return images;
+ }catch(e){
+  if(e.name==='NotFoundError')return [];
+  throw Error('Could not read the clipboard. '+hint);
+ }
+}
+// Route keyboard pastes only while an editable attachment panel is visible.
+const imagePasteHandlers=new WeakMap();
+window.addEventListener('paste',e=>{
+ const paste=imagePasteHandlers.get(el('editorForm'));
+ if(!paste||busy||dirty||readonly()||e.defaultPrevented||el('editDetailsPanel')?.hidden)return;
+ const images=Array.from(e.clipboardData?.files||[]).filter(f=>imageExtensions.has(f.type));
+ if(!images.length)return;
+ e.preventDefault();
+ paste(images);
+});
+
+// A pasted image always gets a fresh working name, including for identical bytes.
+async function copyInto(file,folder,pasteFiles=null){
+ const a=folder?parts(folder):[];
+ parts(file.name);
+ const dest=await dirAt(repo.root,a,true),hash=await sha(file);
+ const dot=file.name.lastIndexOf('.'),base=dot>0?file.name.slice(0,dot):file.name,ext=dot>0?file.name.slice(dot):'';
+ let name=file.name;
+ for(let i=2;;i++){
+  const reserved=pasteFiles?.some(f=>f.path===[...a,name].join('/'));
+  let taken=reserved;
+  if(!taken){
+   try{
+    const old=await optional(()=>getFile(dest,name));
+    if(old&&!pasteFiles&&await sha(old)===hash)break;
+    taken=!!old;
+   }catch(e){
+    if(e.name!=='TypeMismatchError')throw e;
+    taken=true;
+   }
+  }
+  if(!taken){
+   await write(dest,name,file);
+   check(await sha(await getFile(dest,name))===hash,'Imported file could not be verified.');
+   break;
+  }
+  name=base+' ('+i+')'+ext;
+ }
+ return {path:[...a,name].join('/'),name:pasteFiles?name:file.name,sha256:hash,size:file.size,lastModified:file.lastModified,capturedAt:timestamp()};
+}
+function attachmentPanel(){
+ return `<div class="field full"><label>Files at this commit</label><div class="file-list" id="attachedFiles"></div>
+ <div class="support" id="openHint">Copy file path uses the current working file. ${home?.windows?'Paste into Windows Run (Win + R) to open it. ':''}Download archive retrieves the saved revision.</div>
+ <div id="fileActions">
+ <div class="inline-row"><select id="fileSelector" aria-label="Project file" style="flex:1;min-width:150px"></select>
+ <button type="button" class="btn ghost small" id="scan">Refresh</button>
+ <button type="button" class="btn small" id="attachFile">Attach</button></div>
+ <details class="importBox"><summary>Import from this computer</summary>
+ <label for="targetFolder">Destination inside the project</label>
+ <input type="text" id="targetFolder" placeholder="Project root or folder/subfolder" list="folderNames" autocomplete="off">
+ <datalist id="folderNames"></datalist>
+ <p class="support">Leave blank for the root. Files copy immediately, even if you cancel. A different file with the same name gets a numbered copy.</p>
+ <div class="inline-row">
+ <button type="button" class="btn ghost small" id="uploadFile">Choose files to copy</button>
+ <button type="button" class="btn small" id="pasteClipboard">Paste from clipboard</button>
+ </div>
+ <p class="support">Paste an image with Ctrl+V or ⌘V. Its name uses the detail ID, branch and revision at the time of pasting.</p>
+ <input type="file" id="fileUploadInput" multiple hidden></details></div>
+ <p class="support" role="status" id="fileMessage">Save to archive new attachments. Existing snapshots stay fixed until you explicitly update them.</p></div>`;
+}
+// Copy only the working file's path. Archives stay accessible through Download archive.
+function workingPath(relative){
+ const path=home.path+home.sep+parts(relative).join(home.sep);
+ if(!home.windows)return path;
+ check(!/["<>|?*\x00-\x1f]|%[^%]+%/.test(path),'This path cannot be pasted reliably into Windows Run.');
+ return '"'+path+'"';
+}
+function bindCopyPath(button,f,result){
+ const project=repo;
+ let timer;
+ button.onclick=async()=>{
+  if(busy||button.disabled||repo!==project)return;
+  clearTimeout(timer);
+  button.disabled=true;
+  button.textContent='Copy file path';
+  result.textContent='';
+  try{
+   const path=workingPath(f.path);
+   if(project.map)check(project.map.has(f.path),'Working file missing from this snapshot.');
+   else await working(f.path);
+   if(!button.isConnected||repo!==project)return;
+   try{
+    await navigator.clipboard.writeText(path);
+    button.textContent='✓ Copied';
+    result.textContent=path;
+    timer=setTimeout(()=>{button.textContent='Copy file path'},1800);
+   }catch{
+    result.textContent='Clipboard unavailable. Copy the selected path manually.';
+    const field=document.createElement('input');
+    field.type='text';field.readOnly=true;field.value=path;
+    field.setAttribute('aria-label','Working file path');
+    result.append(field);field.focus();field.select();
+   }
+  }catch(e){
+   result.textContent=e.name==='NotFoundError'?'Working file missing. Check the project folder.':
+    e.name==='NotAllowedError'?'Folder access denied. Reopen the project.':e.message;
+  }finally{button.disabled=false}
+ };
+}
+function initFiles(files,isNew=false,branch='Main Branch'){
+ const list=el('attachedFiles'),sel=el('fileSelector'),message=el('fileMessage'),locked=readonly()||dirty;
+ const pending=new Map();
+ const initialFiles=JSON.stringify(files);
+ attachmentDraftChanged.set(el('editorForm'),()=>JSON.stringify(files)!==initialFiles);
+ el('fileActions').hidden=locked;
+ if(locked)message.textContent='Archive downloads are verified against their SHA-256 fingerprints.';
+ function refresh(){
+  el('openHint').hidden=!files.length;
+  list.innerHTML=files.length?'':'<span class="small-note">None attached</span>';
+  for(const [i,f] of files.entries()){
+   const row=document.createElement('div');row.className='snapshot';
+   const label=f.unresolved?'Unresolved legacy file':pending.get(f)|| (f.migrated?'Captured during migration':'Archived');
+   row.innerHTML=`<strong>${esc(f.path)}</strong><div class="digest">${esc(label)} · ${esc(f.sha256?.slice(0,12)||'No hash')}</div>
+    <div class="inline-row">
+    <button type="button" class="btn small ghost" data-check>Check file</button>
+    ${f.sha256&&!pending.has(f)?'<button type="button" class="btn small ghost" data-download>Download archive</button>':''}
+    <button type="button" class="btn small ghost" data-location title="Copy the full path of the current working file">Copy file path</button>
+    ${!locked?'<button type="button" class="btn ghost small" data-update>Use current file</button><button class="detach" type="button" data-remove>Detach</button>':''}</div>
+    <div class="result" role="status"></div>
+    ${f.sha256?`<details><summary>File record</summary>Original name · ${esc(f.name)}<br>Modified · ${esc(new Date(f.lastModified).toLocaleString())}<br>${Number(f.size).toLocaleString()} bytes<br>SHA-256 · ${esc(f.sha256)}</details>`:''}`;
+   list.append(row);
+   const q=s=>row.querySelector(s);
+   q('[data-check]').onclick=()=>run(async()=>{
+    const result=q('.result');result.textContent='Checking…';
+    const file=await optional(()=>working(f.path));
+    result.textContent=!file?'Working file missing.':!f.sha256?'No historical hash available.':
+     (await sha(file))===f.sha256?'Working file matches.':'Working file has changed.';
+    if(f.sha256&&!pending.has(f)){
+     try{await verified(f);result.textContent+=' Archive verified.'}
+     catch(e){result.textContent+=' Archive unavailable or damaged.'}
+    }
+   });
+   if(q('[data-download]'))q('[data-download]').onclick=()=>run(async()=>download(await verified(f),f.name||pathName(f.path)));
+   bindCopyPath(q('[data-location]'),f,q('.result'));
+   if(locked)continue;
+   q('[data-remove]').onclick=()=>{files.splice(i,1);pending.delete(f);refresh()};
+   q('[data-update]').onclick=()=>run(async()=>stage(await fingerprint(await working(f.path),f.path,f.name||pathName(f.path)),i));
+  }
+ }
+ function stage(f,index=files.findIndex(x=>x.path===f.path)){
+  const note=classify(f,files);
+  if(index===-1&&f.name!==pathName(f.path)){
+   const matching=files.filter(x=>x.name===f.name&&x.sha256!==f.sha256);
+   if(matching.length===1&&confirm('Use '+f.path+' in place of '+matching[0].path+' in this draft?\nOK replaces the attachment. Cancel keeps both.'))index=files.indexOf(matching[0]);
+  }
+  if(index!==-1){
+   const old=files[index];
+   if(old.sha256===f.sha256){message.textContent='Already attached · identical bytes at '+f.path;return}
+   if(old.path===f.path&&!confirm('Replace the attachment in this draft?\n'+f.path+'\n'+(old.sha256?.slice(0,12)||'Unresolved')+' → '+f.sha256.slice(0,12)+'\nEarlier saves keep their archived files.'))return;
+   pending.delete(old);files[index]=f;
+  }else files.push(f);
+  pending.set(f,note);refresh();message.textContent=note+' · '+f.path+' · save to archive';
+ }
+ function options(){
+  sel.replaceChildren(new Option('Select a project file',''));
+  for(const p of availableFiles)sel.add(new Option(p,p));
+  el('folderNames').replaceChildren(...availableDirs.map(p=>new Option(p,p)));
+ }
+ async function rescan(){await scanFiles();options()}
+ el('scan').onclick=()=>run(rescan);
+ el('attachFile').onclick=()=>run(async()=>{
+  const path=sel.value;check(path,'Select a project file first.');
+  stage(await fingerprint(await working(path),path));sel.value='';
+ });
+ const destination=()=>el('targetFolder').value.trim().replaceAll('\\','/');
+ el('uploadFile').onclick=()=>el('fileUploadInput').click();
+ el('fileUploadInput').onchange=e=>{
+  const items=[...e.target.files];e.target.value='';
+  run(async()=>{
+   await sameHead(repo);
+   const dest=destination();
+   for(const file of items)stage(await copyInto(file,dest));
+   await rescan();
+  });
+ };
+ if(!locked){
+  function pasteImages(supplied){
+   if(busy||dirty||readonly())return;
+   return run(async()=>{
+    const dest=destination();
+    let images,stem;
+    try{
+     if(dest)parts(dest);
+     stem=clipboardStem(el('f_detailId').value,branch,el('f_version').value);
+     images=supplied||await readClipboardImages();
+     check(images.length,'No supported image found. Copy a screenshot or image and try again.');
+     check(images.every(f=>f.size&&imageExtensions.has(f.type)),'The clipboard image is empty or unsupported.');
+    }catch(e){
+     message.textContent=e.message;tell(e.message);return;
+    }
+    await sameHead(repo);
+    const paths=[];
+    for(const image of images){
+     const file=new File([image],stem+'.'+imageExtensions.get(image.type),{type:image.type});
+     const entry=await copyInto(file,dest,files);
+     stage(entry);paths.push(entry.path);
+    }
+    const label=paths.length===1?paths[0]:paths.length+' images';
+    tell('Attached '+label+' · Save to archive');
+    await rescan();
+   });
+  }
+  imagePasteHandlers.set(el('editorForm'),pasteImages);
+  el('pasteClipboard').onclick=()=>pasteImages();
+ }
+ refresh();options();
+ if(!locked)run(rescan);
+ return async()=>{
+  // Inherited references stay pinned unless the user chooses a new object.
+  if(isNew){
+   const drift=[];
+   for(const f of files){
+    if(pending.has(f)||!f.sha256)continue;
+    message.textContent='Checking '+f.path;
+    const file=await optional(()=>working(f.path));
+    if(!file)drift.push(f.path+' (missing)');
+    else if(await sha(file)!==f.sha256)drift.push(f.path+' (changed)');
+   }
+   if(drift.length&&!confirm('The following working files differ from this draft.\n'+drift.join('\n')+'\nOK keeps the archived versions. Cancel returns to the editor so you can choose Use current file.')){
+    message.textContent='Review changed files. Select Use current file to update a snapshot.';
+    throw new DOMException('Review attachments','AbortError');
+   }
+  }
+  if(!pending.size)return;
+  await sameHead(repo);
+  for(const f of pending.keys()){
+   message.textContent='Verifying and archiving '+f.path;
+   const source=await working(f.path);
+   check(await sha(source)===f.sha256,'File changed after selection. Use current file to confirm the new version of '+f.path);
+   await archive(source,f.sha256);
+  }
+  message.textContent='Archive verified.';
+ };
+}
+function relatedFields(n={}){
+ const others=state.details.filter(d=>d.id!==state.activeDetailId);
+ const links=others.length?`<div class="field full"><label>Also affects</label><div class="links">${others.map(d=>`<label><input type="checkbox" name="related" value="${esc(d.id)}" ${n.related?.includes(d.id)?'checked':''}> ${esc(d.detailId)} · ${esc(d.title)}</label>`).join('')}</div></div>`:'';
+ return links;
+}
+function viewOnly(){
+ const form=el('editorForm');
+ for(const e of form.querySelectorAll('input:not(#influenceSearch),textarea,select,button:not([data-check],[data-download],[data-location],[data-editor-tab],#cancelModal)'))e.disabled=true;
+ form.querySelector('[type=submit]').hidden=true;el('cancelModal').textContent='Close';
+ form.querySelector('.operation-panel')?.remove();
+ el('modalHost').querySelector('h2').textContent='View commit';
+ el('modalHost').querySelector('.modal-head p').textContent='Read only · inspect this revision and download archived files.';
+}
+
+// Disk is authoritative. The selected detail and viewport live only in memory.
+const META='.visualGit', HASH=/^[a-f0-9]{64}$/, ID=/^[a-zA-Z0-9_-]{1,90}$/;
+let repo=null,busy=false,dirty=false,viewing=null,reason='',availableDirs=[];
+const readonly=()=>!repo||repo.readOnly||!!viewing;
+const json=o=>JSON.stringify(o,null,2)+'\n';
+const pathName=p=>p.split('/').at(-1);
+const textValue=(fd,key)=>String(fd.get(key)||'').trim();
+function check(ok,message){if(!ok)throw Error(message)}
+// Keep this device's path in memory. Only relative attachment paths go into the project.
+function launchFolder(loc){
+ if(loc?.protocol!=='file:')return null;
+ try{
+  const segments=loc.pathname.split('/').map(decodeURIComponent);
+  if(segments.shift()!=='' || segments.some(s=>/[\\/\x00-\x1f]/.test(s)))return null;
+  let host=loc.hostname;
+  if(!host&&segments[0]===''){segments.shift();host=segments.shift()}
+  const filename=segments.pop(),drive=/^[a-z]:$/i.test(segments[0]);
+  if(!filename||!segments.length||segments.some(s=>!s||s==='.'||s==='..')||drive&&segments.length===1)return null;
+  const windows=!!host||drive,sep=windows?'\\':'/';
+  const prefix=host?'\\\\'+host+sep:drive?'':'/';
+  const path=prefix+segments.join(sep);
+  if(windows&&/["<>|?*]/.test(path))return null;
+  return {name:segments.at(-1),path,filename,windows,sep};
+ }catch{return null}
+}
+const home=launchFolder(window.location);
+const appSource=document.currentScript.textContent;
+const localHelp='Place this HTML file directly in the project folder and open it from there.';
+function matchesName(a,b){
+ return home.windows?a.toLowerCase()===b.toLowerCase():a===b;
+}
+async function checkProjectFolder(r){
+ check(home,localHelp);
+ const hint='Select the folder containing this copy of VisualGit:\n'+home.path+'\n\nFor another project, launch its own HTML file.';
+ check(matchesName(r.name,home.name),hint);
+ const app=r.map?r.map.get(home.filename):await optional(()=>getFile(r.root,home.filename));
+ check(app&&app.size<2*1024*1024,hint);
+ // Read as text only. Identical copies in same-named folders cannot be distinguished.
+ const src=(await app.text()).replace(/\r\n?/g,'\n');
+ check(src.includes('<scr'+'ipt>'+appSource+'</'+'script>'),'The selected folder has a different copy of VisualGit. Reopen the HTML file in that folder.');
+}
+function parts(p){
+ check(typeof p==='string'&&p.length,'Choose a project file.');
+ const a=p.split('/');
+ check(a.every(s=>s&&s!=='.'&&s!=='..'&&s===s.trim()&&!s.endsWith('.')&&!/[\\:\x00-\x1f]/.test(s)&&![META.toLowerCase(),'.git'].includes(s.toLowerCase())),'Use a relative project path outside protected folders.');
+ return a;
+}
+async function optional(op){
+ try{return await op()}catch(e){if(e.name!=='NotFoundError')throw e;return null}
+}
+async function dirAt(root,path,create=false){
+ let d=root;
+ for(const segment of path) d=await d.getDirectoryHandle(segment,{create});
+ return d;
+}
+async function getFile(d,name){return (await d.getFileHandle(name)).getFile()}
+async function working(p){
+ const a=parts(p),name=a.pop();
+ if(repo.map){const f=repo.map.get(p);check(f,'File unavailable');return f}
+ return getFile(await dirAt(repo.root,a),name);
+}
+async function write(d,name,data){
+ const h=await d.getFileHandle(name,{create:true});
+ let out=await h.createWritable({mode:'exclusive'});
+ try{await out.write(data);await out.close()}catch(e){await out.abort().catch(()=>{});throw e}
+}
+async function readMeta(r,p){
+ if(r.map){
+  const f=r.map.get(META+'/'+p);
+  check(f,'Missing '+META+'/'+p+'. Select the full project including its hidden folder.');
+  return f;
+ }
+ const a=p.split('/'),name=a.pop();
+ return getFile(await dirAt(r.meta,a),name);
+}
+const readJSON=async(r,p)=>JSON.parse(await (await readMeta(r,p)).text());
+function objectPath(hash){
+ check(HASH.test(hash),'Invalid file fingerprint.');
+ return 'objects/'+hash.slice(0,2)+'/'+hash.slice(2);
+}
+async function archive(file,hash){
+ const [,prefix,name]=objectPath(hash).split('/');
+ const d=await dirAt(repo.meta,['objects',prefix],true);
+ const existing=await optional(()=>getFile(d,name));
+ if(!existing)await write(d,name,file);
+ const result=existing||await getFile(d,name);
+ check(await sha(result)===hash,'Archive verification failed. Check the source file and archive before saving again.');
+}
+async function verified(f){
+ const file=await readMeta(repo,objectPath(f.sha256));
+ check(await sha(file)===f.sha256,'Archived content failed SHA-256 verification.');
+ return file;
+}
+function download(file,name){
+ const a=document.createElement('a'),url=URL.createObjectURL(file);
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function validate(details,legacy=false){
+ check(Array.isArray(details),'Invalid detail list.');
+ const ids=new Set(),labels=new Set();
+ for(const d of details){
+  check(ID.test(d.id)&&typeof d.detailId==='string'&&d.detailId.trim()&&!ids.has(d.id)&&!labels.has(d.detailId.toLowerCase()),'Invalid or duplicate detail.');
+  ids.add(d.id);labels.add(d.detailId.toLowerCase());
+  check(Array.isArray(d.nodes)&&d.nodes.length&&Array.isArray(d.branches),'Missing detail history.');
+  const nodes=new Map(d.nodes.map(n=>[n.id,n])),branches=new Set(['main']);
+  check(nodes.size===d.nodes.length,'Duplicate commit ID.');
+  for(const b of d.branches){
+   check(ID.test(b.id)&&!branches.has(b.id)&&nodes.has(b.originNodeId)&&validHexColor(b.color),'Invalid branch or origin.');
+   branches.add(b.id);
+  }
+  const seen=new Set(),stack=new Set();
+  function visit(id){
+   if(!id||seen.has(id))return;
+   check(nodes.has(id)&&!stack.has(id),'Missing parent or cycle in graph.');
+   stack.add(id);const n=nodes.get(id);visit(n.parentId);visit(n.mergeParentId);stack.delete(id);seen.add(id);
+  }
+  for(const n of d.nodes){check(branches.has(n.branchId),'Missing branch.');if(n.influences!==undefined)validateInfluences(n.influences,n.id,nodes);visit(n.id)}
+  for(const n of [...d.nodes,...(d.archivedNodes||[])]){
+   check(ID.test(n.id)&&Array.isArray(n.files)&&typeof n.title==='string','Invalid commit.');
+   for(const f of n.files){
+    if(legacy&&typeof f==='string'){parts(f);continue}
+    parts(f.path);
+    check(HASH.test(f.sha256)||f.unresolved===true,'Invalid attachment.');
+   }
+  }
+ }
+}
+async function readRevision(r,ref){
+ check(ID.test(ref.id)&&HASH.test(ref.hash),'Invalid history reference.');
+ const file=await readMeta(r,'history/'+ref.id+'.json');
+ check(await sha(file)===ref.hash,'History checksum mismatch. Restore a known good copy.');
+ const rev=JSON.parse(await file.text());
+ check(rev.id===ref.id&&rev.projectId===r.config.projectId&&rev.schemaVersion===1,'History belongs to another project or version.');
+ validate(rev.details);return rev;
+}
+async function sameHead(r){
+ const now=await readJSON(r,'project.json');
+ check(now.head?.id===r.pointer.head.id&&now.head.hash===r.pointer.head.hash&&now.projectId===r.config.projectId,
+ 'Another save was detected. Export your pending JSON, then reopen the folder to review changes.');
+}
+// Write a new revision and verify the bytes before using its reference.
+async function storeRevision(r,rev){
+ const data=new Blob([json(rev)]);
+ const ref={id:rev.id,hash:await sha(data)};
+ const history=await r.meta.getDirectoryHandle('history',{create:true});
+ await write(history,rev.id+'.json',data);
+ await readRevision(r,ref);
+ return ref;
+}
+async function publishHead(r,rev,head,initial=false){
+ const next={schemaVersion:1,projectId:r.config.projectId,head,updatedAt:rev.savedAt};
+ if(!initial)await sameHead(r);
+ const pointer=await r.meta.getFileHandle('project.json',{create:initial});
+ const stream=await pointer.createWritable({mode:'exclusive'});
+ try{
+  if(!initial)await sameHead(r);
+  await stream.write(json(next));await stream.close();
+ }catch(e){await stream.abort().catch(()=>{});throw e}
+ if(r.labels)collectLabels(r.labels,rev.details);
+ r.pointer=next;r.rev=rev;dirty=false;reason='';
+}
+async function saveSnapshot(action,initial=false){
+ const r=repo;
+ el('diskStatus').textContent='Saving…';
+ check(!readonly(),'Read-only project.');
+ validate(state.details);
+ if(!initial)await sameHead(r);
+ const rev={schemaVersion:1,id:uid(),projectId:r.config.projectId,previous:r.pointer?.head||null,
+  savedAt:timestamp(),action,detail:active()?.detailId||null,commit:state.selectedNodeId,details:state.details};
+ await publishHead(r,rev,await storeRevision(r,rev),initial);
+ status();
+}
+// The verified snapshots are the source of truth, including pre-v0.1.11 edits.
+// Keep only ownership of labels, never earlier file contents or whole snapshots.
+function labelIndex(){
+ return {details:new Map(),branches:new Map(),revisions:new Map()};
+}
+function childMap(map,id){
+ if(!map.has(id))map.set(id,new Map());
+ return map.get(id);
+}
+function remember(map,value,owner){
+ const key=labelKey(value);
+ if(!key)return;
+ if(!map.has(key))map.set(key,new Set());
+ map.get(key).add(owner);
+}
+function collectLabels(index,details){
+ for(const d of details){
+  remember(index.details,d.detailId,d.id);
+  for(const op of d.operations||[]){
+   if(op.type!=='renameDetail')continue;
+   remember(index.details,op.from?.detailId,d.id);
+   remember(index.details,op.to?.detailId,d.id);
+  }
+  const names=childMap(index.branches,d.id),lanes=childMap(index.revisions,d.id);
+  for(const b of d.branches)remember(names,branchKey(b.name),b.id);
+  for(const nodes of [d.nodes,d.archivedNodes||[]])for(const n of nodes){
+   const labels=childMap(lanes,n.branchId);
+   remember(labels,n.version,n.id);
+   for(const former of n.formerVersions||[])remember(labels,former,n.id);
+  }
+ }
+}
+async function loadLabels(r){
+ const index=labelIndex(),seen=new Set();
+ let rev=r.rev;
+ while(rev){
+  check(!seen.has(rev.id),'History cycle detected.');
+  seen.add(rev.id);
+  collectLabels(index,rev.details);
+  if(!rev.previous)break;
+  if(seen.size===1||seen.size%10===0)el('diskStatus').textContent='Checking project history · '+seen.size+' saves';
+  rev=await readRevision(r,rev.previous);
+ }
+ await sameHead(r);
+ r.labels=index;
+}
+function checkDetailLabel(r,label,ownerId){
+ const owners=r.labels.details.get(labelKey(label));
+ check(!owners||[...owners].every(id=>id===ownerId),
+  'Detail ID “'+label+'” is already assigned or reserved by project history. Choose another ID.');
+}
+function branchKey(value){return labelKey(value).replace(/\s+/g,' ')}
+function reservedBranches(d){
+ const keys=new Set(['main','main branch']);
+ for(const key of repo?.labels?.branches.get(d.id)?.keys()||[])keys.add(branchKey(key));
+ for(const b of d.branches)keys.add(branchKey(b.name));
+ return keys;
+}
+function nextBranchName(d){
+ const taken=reservedBranches(d);
+ for(let i=1;;i++){
+  const name=i===1?'Dev Branch':'Dev Branch '+i;
+  if(!taken.has(branchKey(name)))return name;
+ }
+}
+// Distinguish names already shared by older branches without rewriting them.
+function branchName(d,id){
+ if(id==='main')return 'Main Branch';
+ const b=d.branches.find(x=>x.id===id);
+ if(!b)return 'Unknown branch';
+ const key=branchKey(b.name),owners=repo?.labels?.branches.get(d.id)?.get(key);
+ if(key!=='main'&&key!=='main branch'&&!(owners?.size>1))return b.name;
+ let length=5;
+ while(length<id.length&&[...(owners||[])].some(x=>x!==id&&x.slice(-length)===id.slice(-length)))length++;
+ return b.name+' · '+id.slice(-length);
+}
+function renameValues(d,detailId,title){
+ detailId=detailId.trim();title=title.trim();
+ check(detailId&&title,'Enter both a permanent detail ID and a detail title.');
+ check(detailId.length<=160&&title.length<=160,'Use 160 characters or fewer in each field.');
+ check(detailId!==d.detailId||title!==d.title,'Change the ID or title before reviewing.');
+ return {id:d.id,detailId,title,oldId:d.detailId,oldTitle:d.title};
+}
+function checkRenameTarget(details,edit){
+ const d=details.find(x=>x.id===edit.id);
+ if(d&&labelKey(edit.oldId)!==labelKey(edit.detailId))check(!details.some(x=>x.id!==edit.id&&labelKey(x.detailId)===labelKey(edit.detailId)),
+  'The ID “'+edit.detailId+'” already belongs to another detail in this project or an earlier save. Choose another ID.');
+ return d;
+}
+// Read the complete linked history before offering confirmation. Retain only references.
+async function reviewRename(r,edit,progress){
+ check(r===repo&&canRename(active())&&active().id===edit.id,'Rename from the first Main commit in the latest project save.');
+ check(checkRenameTarget(state.details,edit),'This detail is no longer available.');
+ if(labelKey(edit.oldId)!==labelKey(edit.detailId))checkDetailLabel(r,edit.detailId,edit.id);
+ await sameHead(r);
+ const seen=new Set(),refs=[];
+ let first=-1,count=0;
+ for(let ref=r.pointer.head;ref;){
+  check(!seen.has(ref.id),'History cycle detected. Rename canceled.');
+  seen.add(ref.id);
+  const rev=await readRevision(r,ref);
+  refs.push(ref);
+  if(checkRenameTarget(rev.details,edit)){first=refs.length-1;count++}
+  if(refs.length%10===0)progress('Checking history · '+refs.length+' saves');
+  ref=rev.previous;
+ }
+ check(first>=0,'This detail is missing from saved history.');
+ await sameHead(r);
+ return {edit,count,refs:refs.slice(0,first+1).reverse(),head:r.pointer.head};
+}
+function renameInRevision(rev,edit){
+ const d=checkRenameTarget(rev.details,edit);
+ if(!d)return;
+ const prior=d.detailId,priorTitle=d.title;
+ d.detailId=edit.detailId;d.title=edit.title;
+ for(const n of [...d.nodes,...(d.archivedNodes||[])]){
+  n.detailId=edit.detailId;
+  // Older projects have no override flag. Preserve differing titles before changing the baseline.
+  if(edit.title!==edit.oldTitle){
+   if(n.title!==priorTitle)n.customTitle=true;
+   if(!n.customTitle)n.title=edit.title;
+  }
+ }
+ // Only rewrite generated labels. Keep notes, filenames and branch names intact.
+ if(rev.detail===prior){
+  rev.detail=edit.detailId;
+  for(const verb of ['Withdraw','Reinstate','Delete','Delete commit and descendants']){
+   const prefix=verb+' · '+prior+' · ';
+   if(rev.action?.startsWith(prefix)){
+    rev.action=verb+' · '+edit.detailId+' · '+rev.action.slice(prefix.length);
+    break;
+   }
+  }
+ }
+}
+async function commitRename(r,plan,progress){
+ const {edit,refs,head}=plan;
+ check(r===repo&&canRename(active())&&active().id===edit.id&&r.pointer.head.id===head.id&&r.pointer.head.hash===head.hash,
+  'The project has changed. Reopen the detail and review the rename again.');
+ await sameHead(r);
+ // Rebuild from oldest to newest. Original snapshots stay untouched, even on failure.
+ let previous,latest;
+ for(let i=0;i<refs.length;i++){
+  if(i&&i%10===0)await sameHead(r);
+  progress('Updating history · '+(i+1)+' of '+refs.length);
+  const rev=await readRevision(r,refs[i]);
+  renameInRevision(rev,edit);
+  rev.id=uid();
+  if(previous)rev.previous=previous;
+  previous=await storeRevision(r,rev);
+  latest=rev;
+ }
+ const details=latest.details,d=details.find(x=>x.id===edit.id);
+ const savedAt=timestamp();
+ (d.operations??=[]).push({type:'renameDetail',at:savedAt,from:{detailId:edit.oldId,title:edit.oldTitle},to:{detailId:edit.detailId,title:edit.title}});
+ const rev={schemaVersion:1,id:uid(),projectId:r.config.projectId,previous,savedAt,action:'Rename detail',detail:d.detailId,commit:state.selectedNodeId,details};
+ progress('Verifying the renamed project…');
+ await publishHead(r,rev,await storeRevision(r,rev));
+ closeModal();install(rev);status();
+ tell('Detail renamed across '+plan.count+' earlier '+(plan.count===1?'save':'s')+'.');
+}
+function status(){
+ const open=!!repo,locked=readonly()||dirty;
+ el('folderName').textContent=home?.path||'Open a local copy';
+ const s=el('diskStatus');
+ s.textContent=dirty?'Unsaved changes · retry or export':viewing?'Viewing earlier save':!open?(home?'Select this folder to begin':'Project folder unavailable'):repo.labelError?'Read only · history incomplete':repo.readOnly?'Read only · folder snapshot':'Saved · '+new Date(repo.rev.savedAt).toLocaleString();
+ s.style.color=dirty?'#b54140':'#28776a';
+ el('retry').hidden=!dirty;
+ el('history').textContent=viewing?'History · earlier save':'History';
+ el('history').disabled=!open||dirty;
+ el('exportJson').disabled=!open;
+ el('importJson').disabled=locked||state.details.length>0;
+ el('newDetailSide').disabled=locked;
+ el('editNode').textContent=locked?'View selected':'Edit selected';
+ for(const k of ['addCommit','addBranch'])el(k).disabled=locked||!selected();
+ const box=el('empty');
+ box.querySelector('h2').textContent=!open?'Open a VisualGit project':locked?'No details yet':'Start with a main detail';
+ box.querySelector('p').textContent=!open?(home?'Select the folder containing this copy of VisualGit.\n'+home.path:localHelp):locked?'This snapshot has no managed details.':'Create a permanent detail ID and its initial commit, or import a v1.11 graph.';
+ el('newDetailEmpty').textContent=!open?(canEdit?'Open or create project':'View project folder'):'＋ Create main detail';
+ el('newDetailEmpty').hidden=!home||open&&locked;
+ el('chooseFolder').disabled=el('viewFolder').disabled=!home;
+ if(!open){
+  el('introHeading').textContent='Project workspace';
+  el('graphSubheading').textContent='Project records and archived files live in .visualGit.';
+ }
+}
+async function run(job){
+ if(busy)return;
+ busy=true;
+ const controls=[document.querySelector('.shell'),el('modalHost')];
+ controls.forEach(e=>e.inert=true);
+ try{await job()}catch(e){
+  if(dirty||e.name!=='AbortError'){console.error(e);alert((dirty?'Changes remain in memory. Save failed.\n':'')+e.message)}
+ }finally{controls.forEach(e=>e.inert=false);busy=false;status()}
+}
+function persist(){dirty=true}
+function install(rev){
+ state={details:structuredClone(rev.details),activeDetailId:rev.details[0]?.id||null,selectedNodeId:null};
+ const owner=state.details.find(d=>d.nodes.some(n=>n.id===rev.commit));
+ if(owner)state.activeDetailId=owner.id;
+ state.selectedNodeId=owner?rev.commit:active()?.nodes[0]?.id||null;
+ render();
+}
+async function scanFiles(){
+ const files=[],folders=[''];
+ if(repo.map){
+  for(const name of repo.map.keys())if(!name.startsWith(META+'/'))files.push(name);
+ }else{
+  async function walk(d,prefix=''){
+   for await(const [name,entry] of d.entries()){
+    if([META.toLowerCase(),'.git'].includes(name.toLowerCase()))continue;
+    const p=prefix+name;
+    if(entry.kind==='file')files.push(p);
+    else{folders.push(p);await walk(entry,p+'/')}
+   }
+  }
+  await walk(repo.root);
+ }
+ availableFiles=files.filter(p=>!matchesName(p,home.filename)).sort();availableDirs=folders.sort();
+}
+async function connect(r,init=false){
+ const prev=repo,oldState=state,oldView=viewing,oldDirty=dirty,oldReason=reason;
+ try{
+  if(init){
+   r.meta=await r.root.getDirectoryHandle(META,{create:true});
+   for await(const key of r.meta.keys())throw Error('Existing repository found. Reopen to load it.');
+   r.config={format:'VisualGit',schemaVersion:1,projectId:uid(),createdAt:timestamp(),hashAlgorithm:'SHA-256'};
+   await write(r.meta,'config.json',json(r.config));
+   await r.meta.getDirectoryHandle('objects',{create:true});
+   repo=r;viewing=null;state={details:[],activeDetailId:null,selectedNodeId:null};
+   await saveSnapshot('Initialize project',true);
+  }else{
+   r.config=await readJSON(r,'config.json');
+   r.pointer=await readJSON(r,'project.json');
+   check(r.config.format==='VisualGit'&&r.config.schemaVersion===1&&r.pointer.schemaVersion===1&&r.pointer.projectId===r.config.projectId,'Incompatible project format.');
+   r.rev=await readRevision(r,r.pointer.head);
+  }
+  try{await loadLabels(r)}catch(error){
+   // A verified latest snapshot remains available if older history is damaged.
+   r.readOnly=true;r.labelError=error.message;
+   alert('Earlier project history could not be verified. The latest save is open read-only. '+error.message);
+  }
+  repo=r;dirty=false;viewing=null;reason='';el('detailSearch').value='';availableFiles=[];availableDirs=[''];
+  install(r.rev);status();
+ }catch(e){repo=prev;state=oldState;viewing=oldView;dirty=oldDirty;reason=oldReason;render();throw e}
+ if(!r.readOnly&&!state.details.length){
+  const old=await optional(()=>getFile(r.root,'detail-graph.json'));
+  if(old&&confirm('Found detail-graph.json. Import the legacy graph into this empty project?'))await importLegacy(old);
+ }
+}
+const canEdit=!!window.showDirectoryPicker;
+const canSwitch=()=>!dirty||confirm('Leave unsaved changes behind? Export pending JSON first if you need a copy.');
+function pickFolder(){
+ if(!canSwitch())return;
+ if(!canEdit)return el('folderInput').click();
+ run(async()=>{
+  const root=await window.showDirectoryPicker({mode:'readwrite'});
+  check(![META.toLowerCase(),'.git'].includes(root.name.toLowerCase()),'Choose the project root.');
+  await checkProjectFolder({name:root.name,root});
+  const meta=await optional(()=>root.getDirectoryHandle(META));
+  if(!meta&&!confirm('Initialize VisualGit in “'+home.path+'”? A .visualGit folder will be created.'))return;
+  await connect({name:root.name,root,meta},!meta);
+ });
+}
+async function importLegacy(file){
+ check(!readonly()&&!dirty&&!state.details.length,'Import into an empty project.');
+ const old=JSON.parse(await file.text());
+ check(old.schemaVersion===3,'Select a v1.11 schema 3 export. To open a current project, select its entire folder.');
+ check(Array.isArray(old.details),'Missing details.');
+ normalizeColors(old);validate(old.details,true);
+ for(const d of old.details)checkDetailLabel(repo,d.detailId);
+ if(!confirm('Import '+old.details.length+' details? Legacy files will be captured as they exist today. Earlier file contents cannot be inferred from paths.'))return;
+ const cache=new Map();let missing=0;
+ for(const d of old.details)for(const n of [...d.nodes,...(d.archivedNodes||[])]){
+  const files=[];
+  for(const path of n.files){
+   check(typeof path==='string','Expected v1.11 attachment paths.');
+   if(!cache.has(path)){
+    const file=await optional(()=>working(path));
+    if(file){
+     const f=await fingerprint(file,path);
+     await archive(file,f.sha256);cache.set(path,{...f,migrated:true});
+    }else{cache.set(path,{path,unresolved:true});missing++}
+   }
+   files.push(cache.get(path));
+  }
+  n.files=files;
+ }
+ validate(old.details);install(old);dirty=true;reason='Import v1.11 graph';
+ await saveSnapshot(reason);tell('Import complete · '+missing+' missing file paths');
+}
+function exportJson(){
+ const data={format:'VisualGit metadata',schemaVersion:1,projectId:repo.config.projectId,exportedAt:timestamp(),details:state.details};
+ download(new Blob([json(data)],{type:'application/json'}),'VisualGit-graph.json');
+}
+function showHistory(){
+ let ref=repo.pointer.head;
+ modal('<div class="field full"><p class="support">Inspect earlier saves and download their archived attachments. Return to the latest save to edit.</p><div id="revisions"></div><button type="button" id="more" class="btn ghost small">Load earlier saves</button></div>','Project history','Each save preserves a complete graph snapshot.',()=>{});
+ el('editorForm').querySelector('[type=submit]').hidden=true;el('cancelModal').textContent='Close';
+ const list=el('revisions'),more=el('more'),visited=new Set();
+ const page=()=>run(async()=>{
+  for(let i=0;ref&&i<15;i++){
+   check(!visited.has(ref.id),'History cycle detected.');
+   const rev=await readRevision(repo,ref);visited.add(ref.id);
+   const b=document.createElement('button');b.type='button';b.className='detail-item';
+   b.innerHTML='<b>'+esc(rev.action)+(rev.id===repo.rev.id?' · Latest':'')+'</b><span>'+esc(rev.detail||repo.name)+' · '+esc(new Date(rev.savedAt).toLocaleString())+'</span>';
+   b.onclick=()=>{viewing=rev.id===repo.rev.id?null:rev;install(rev);closeModal();status()};
+   list.append(b);ref=rev.previous;
+  }
+  more.hidden=!ref;
+ });
+ more.onclick=page;page();
+}
+window.addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}});
+el('newDetailSide').onclick=openNewMain;
+function showHelp(){
+ const dialog=el('helpDialog'),input=el('helpQuery'),panel=el('helpTopics');
+ const topics=Array.from(panel.querySelectorAll('section'),section=>({section,text:section.textContent.toLowerCase()}));
+ function filter(){
+  const words=input.value.toLowerCase().trim().split(/\s+/);
+  let count=0;
+  for(const topic of topics){
+   topic.section.hidden=!words.every(word=>topic.text.includes(word));
+   if(!topic.section.hidden)count++;
+  }
+  el('topicCount').textContent=count+(count===1?' topic':' topics');
+  el('helpEmpty').hidden=count>0;
+  panel.scrollTop=0;
+ }
+ input.value='';
+ input.oninput=filter;
+ el('helpClose').onclick=el('helpX').onclick=()=>dialog.close();
+ hideTooltip();
+ dialog.showModal();
+ filter();
+ input.focus();
+}
+el('helpButton').onclick=showHelp;
+
+el('newDetailEmpty').onclick=()=>repo?openNewMain():pickFolder();
+el('editNode').onclick=()=>openNodeModal('edit');
+el('addCommit').onclick=()=>openNodeModal('commit');
+el('addBranch').onclick=openBranchModal;
+el('chooseFolder').onclick=pickFolder;
+el('chooseFolder').hidden=!canEdit;
+el('history').onclick=showHistory;
+el('retry').onclick=()=>run(()=>saveSnapshot(reason));
+el('exportJson').onclick=exportJson;
+el('importJson').onclick=()=>el('jsonImportInput').click();
+el('jsonImportInput').onchange=e=>{
+ const file=e.target.files[0];e.target.value='';
+ if(file)run(()=>importLegacy(file));
+};
+el('viewFolder').onclick=()=>{if(canSwitch())el('folderInput').click()};
+el('folderInput').onchange=e=>{
+ const files=[...e.target.files];e.target.value='';
+ if(!files.length)return;
+ const name=files[0].webkitRelativePath.split('/')[0],map=new Map();
+ for(const f of files)map.set(f.webkitRelativePath.split('/').slice(1).join('/'),f);
+ run(async()=>{
+  const snapshot={name,readOnly:true,map};
+  await checkProjectFolder(snapshot);
+  await connect(snapshot);
+ });
+};
+// Sidebar width is a per-window preference. It never writes to project history.
+function initSidebar(){
+ const shell=document.querySelector('.shell'),side=el('sidebar'),edge=el('sidebarEdge');
+ const desktop=window.matchMedia('(min-width:651px)');
+ const min=200,limit=()=>Math.max(min,shell.clientWidth-410);
+ let preferred=null,drag=null,frame=0;
+ function redraw(){
+  if(active()&&!frame)frame=requestAnimationFrame(()=>{frame=0;draw()});
+ }
+ function update(){
+  if(desktop.matches){
+   const max=limit();
+   const width=preferred===null?side.offsetWidth:Math.max(min,Math.min(preferred,max));
+   if(preferred!==null)shell.style.setProperty('--sidebar-width',width+'px');
+   edge.setAttribute('aria-valuemax',max);
+   edge.setAttribute('aria-valuenow',width);
+   edge.setAttribute('aria-valuetext',width+' pixels');
+  }
+  redraw();
+ }
+ function resize(width){
+  preferred=Math.round(Math.max(min,Math.min(limit(),width)));
+  update();
+ }
+ function finish(){
+  if(!drag)return;
+  const id=drag.id;
+  drag=null;
+  shell.classList.remove('resizing');
+  edge.removeAttribute('data-drag');
+  if(edge.hasPointerCapture(id))edge.releasePointerCapture(id);
+ }
+ edge.addEventListener('pointerdown',e=>{
+  if(drag||e.button!==0||!e.isPrimary)return;
+  e.preventDefault();
+  edge.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,width:side.offsetWidth};
+  edge.setAttribute('data-drag','');
+  shell.classList.add('resizing');
+  hideTooltip();
+ });
+ edge.addEventListener('pointermove',e=>{
+  if(drag&&e.pointerId===drag.id)resize(drag.width+e.clientX-drag.x);
+ });
+ for(const type of ['pointerup','pointercancel','lostpointercapture']){
+  edge.addEventListener(type,e=>{if(drag&&e.pointerId===drag.id)finish()});
+ }
+ edge.addEventListener('keydown',e=>{
+  const step=e.shiftKey?40:10;
+  const sizes={ArrowLeft:side.offsetWidth-step,ArrowRight:side.offsetWidth+step,Home:min,End:limit()};
+  if(!Object.hasOwn(sizes,e.key))return;
+  e.preventDefault();resize(sizes[e.key]);
+ });
+ window.addEventListener('blur',finish);
+ window.addEventListener('resize',()=>{finish();update()});
+ update();
+}
+initSidebar();
+initSearch();
+render();status();
+
+
+
+
+
+
+
+})();
+</script>
+</body></html>
